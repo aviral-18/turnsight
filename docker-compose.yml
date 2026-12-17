@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      TURNSIGHT_LLM: ${TURNSIGHT_LLM:-auto}        # mock | anthropic | openai | gemini | auto
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      TURNSIGHT_WORKERS: ${TURNSIGHT_WORKERS:-3}
+  web:
+    build: ./web
+    ports: ["8080:80"]
+    depends_on: [api]

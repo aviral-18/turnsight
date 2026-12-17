@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<!-- GENERATED from docs/templates/STUDY_GUIDE.html.tmpl (+ docs/templates/study/*) by scripts/render_docs.py. Numbers come from reports/metrics.json. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurnSight study guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f4ef,#1c1d1f);--raise:light-dark(#fbfaf7,#222326);--sunk:light-dark(#efece5,#17181a);
+ --ink:light-dark(#1b1b1a,#e8e6e1);--ink2:light-dark(#5e5b55,#a9a6a0);--ink3:light-dark(#8a867e,#7c7973);
+ --hair:light-dark(#d9d5cc,#34363a);--hair2:light-dark(#bfbab0,#4a4c51);
+ --acc:light-dark(#2b6ca3,#5a93d4);--accs:light-dark(#dfe8f1,#23303d);--crit:light-dark(#d55e00,#e8772e);
+ --ok:light-dark(#1e7b4f,#4aa574);--risk:light-dark(#b8860b,#c4962c);--late:light-dark(#a3214f,#d0607f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.num,code,kbd,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+code{font-size:.9em;background:var(--sunk);padding:0 3px;border-radius:2px;overflow-wrap:anywhere}
+a{color:var(--acc)}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;border-right:1px solid var(--hair);padding:16px 16px 32px;font-size:13px}
+nav.toc .brand{font:600 12px "IBM Plex Mono",monospace;letter-spacing:.12em;margin-bottom:12px}
+nav.toc input{width:100%;height:36px;font:16px "IBM Plex Sans",sans-serif;border:1px solid var(--hair2);border-radius:2px;background:var(--raise);color:var(--ink);padding:4px 8px}
+nav.toc ol{list-style:none;padding:0;margin:12px 0 0}
+nav.toc li{margin:0}
+nav.toc a{display:block;padding:3px 6px;color:var(--ink2);text-decoration:none;border-left:2px solid transparent}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--acc)}
+nav.toc .part{margin-top:12px;color:var(--ink3);font-size:12px;font-weight:600}
+nav.toc #hits{font-size:12px;color:var(--ink3);margin-top:6px;min-height:18px}
+main{padding:24px clamp(16px,4vw,48px) 64px;max-width:960px}
+header.top{border-bottom:1px solid var(--hair);padding-bottom:16px;margin-bottom:8px}
+h1{font-size:34px;line-height:1.1;margin:0 0 8px;font-weight:600}
+h2{font-size:22px;line-height:1.2;margin:40px 0 8px;padding-top:12px;border-top:1px solid var(--hair);font-weight:600}
+h3{font-size:16px;margin:24px 0 6px;font-weight:600}
+p{margin:8px 0;max-width:72ch}
+.muted{color:var(--ink2)}.faint{color:var(--ink3)}
+.lede{font-size:17px;color:var(--ink2);max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--hair);border-radius:2px;background:var(--raise);margin:16px 0}
+.kpis div{padding:10px 12px;border-right:1px solid var(--hair)}
+.kpis div:last-child{border-right:0}
+.kpis b{display:block;font:500 22px/1.2 "IBM Plex Mono",monospace}
+.kpis span{font-size:12px;color:var(--ink2)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th{text-align:left;font-weight:500;font-size:12px;color:var(--ink2);border-bottom:1px solid var(--hair2);padding:4px 8px}
+td{border-bottom:1px solid var(--hair);padding:5px 8px;vertical-align:top}
+td.r,th.r{text-align:right}
+tr.crit td{color:var(--crit);font-weight:500}
+figure{margin:16px 0;border:1px solid var(--hair);border-radius:2px;background:#fff;padding:8px}
+figure img{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:#5e5b55;padding:6px 4px 0}
+.callout{border-left:2px solid var(--acc);background:var(--accs);padding:8px 12px;margin:12px 0;border-radius:0 2px 2px 0}
+.warn{border-left-color:var(--risk);background:transparent;border:1px solid var(--hair);border-left:2px solid var(--risk)}
+.pitch{border:1px solid var(--hair);background:var(--raise);padding:12px 16px;border-radius:2px;margin:8px 0}
+.pitch .lab,.lab{font-size:12px;color:var(--ink3);font-weight:600;display:block;margin-bottom:2px}
+.mermaid{background:var(--raise);border:1px solid var(--hair);border-radius:2px;padding:12px;margin:12px 0;overflow-x:auto}
+.mermaid:not([data-processed]){font:13px/1.4 "IBM Plex Mono",monospace;white-space:pre;color:var(--ink3)}
+.chartbox{border:1px solid var(--hair);background:var(--raise);border-radius:2px;padding:12px;margin:12px 0}
+.chartbox h4{margin:0 0 6px;font-size:14px}
+.chartbox canvas{width:100%!important;max-height:300px}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+dl.gloss{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr);gap:4px 16px;margin:8px 0}
+dl.gloss dt{font-weight:600}dl.gloss dd{margin:0;color:var(--ink2)}
+details.qa{border:1px solid var(--hair);border-radius:2px;background:var(--raise);margin:6px 0}
+details.qa summary{cursor:pointer;padding:8px 12px;list-style:none;font-weight:500}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::before{content:"+";display:inline-block;width:14px;color:var(--ink3);font-family:"IBM Plex Mono",monospace}
+details.qa[open] summary::before{content:"−"}
+details.qa .qn{font:500 12px "IBM Plex Mono",monospace;color:var(--ink3);margin-right:4px}
+details.qa .ans{padding:0 12px 10px 30px;border-top:1px solid var(--hair)}
+details.qa .xq ul{margin:4px 0;padding-left:18px}
+details.qa .xq li{margin:3px 0}
+details.qa .trap{border-left:2px solid var(--late);padding-left:8px}
+h3.qcat{margin-top:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button,.btn{font:14px "IBM Plex Sans",sans-serif;min-height:36px;border:1px solid var(--hair2);border-radius:2px;background:var(--raise);color:var(--ink);padding:4px 10px;cursor:pointer}
+.chips button[aria-pressed=true],.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.quiz .q{border:1px solid var(--hair);background:var(--raise);border-radius:2px;padding:10px 12px;margin:8px 0}
+.quiz .a{display:none;margin-top:6px;color:var(--ink2)}
+.quiz .q.shown .a{display:block}
+.quiz .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.quiz .q.right{border-left:2px solid var(--ok)}.quiz .q.wrong{border-left:2px solid var(--late)}
+ol.facts{columns:2 320px;column-gap:32px;padding-left:20px}
+ol.facts li{break-inside:avoid;margin:0 0 6px}
+.hide{display:none!important}
+mark{background:var(--accs);color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}nav.toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--hair)}nav.toc ol{display:flex;flex-wrap:wrap;gap:2px 8px}nav.toc .part{width:100%}}
+@media(max-width:600px){table{font-size:13px}dl.gloss{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="brand">TURNSIGHT · STUDY GUIDE</div>
+  <label for="q" class="faint" style="font-size:12px">Search the guide</label>
+  <input id="q" type="search" placeholder="e.g. Sobol, CRN, CP-SAT" autocomplete="off">
+  <div id="hits" aria-live="polite"></div>
+  <ol id="tocl">
+    <li class="part">Part A — the project</li>
+    <li><a href="#pitch">Pitch scripts</a></li>
+    <li><a href="#results">Results at a glance</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#simulation">Simulation design</a></li>
+    <li><a href="#critical-path">Critical path by hand</a></li>
+    <li><a href="#boarding">Boarding model</a></li>
+    <li><a href="#monte-carlo">Monte Carlo and sensitivity</a></li>
+    <li><a href="#optimizer">Optimiser formulations</a></li>
+    <li><a href="#copilot">Copilot</a></li>
+    <li><a href="#assumptions">Top-10 assumptions</a></li>
+    <li><a href="#decisions">Design decisions</a></li>
+    <li><a href="#limits">Limitations and validation</a></li>
+    <li><a href="#metrics">Metrics table</a></li>
+    <li class="part">Part B — interview prep</li>
+    <li><a href="#qa">Questions and answers</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+    <li><a href="#cheat">Cheat sheet</a></li>
+  </ol>
+</nav>
+<main>
+<header class="top">
+  <h1>TurnSight study guide</h1>
+  <p class="lede">How the A321neo turnaround simulator and optimiser works, what it found, how to defend each choice in an interview, and what it cannot claim. Every result below is generated from <code>reports/metrics.json</code>.</p>
+  <div class="kpis">
+    <div><b>{{ f(m.validation.airbus_full_servicing.tat_min, 2) }}</b><span>min vs Airbus {{ f(m.validation.airbus_full_servicing.airbus_trt_min, 0) }} (validation)</span></div>
+    <div><b>{{ f(m.mc.baseline.p95) }}</b><span>min baseline P95</span></div>
+    <div><b>−{{ f(comps["dual_door"]["p95_saved"]) }}</b><span>min P95, dual-door</span></div>
+    <div><b>−{{ f(cmpb.total_delay.pct) }}%</b><span>bank delay, CP-SAT dispatch</span></div>
+    <div><b>{{ m.copilot_eval.mock.unsupported_numbers_in_final_answers }}</b><span>unsupported copilot numbers</span></div>
+  </div>
+</header>
+
+{{ inc("partA.html") }}
+
+<section id="qa">
+<h2>Part B — Questions and answers</h2>
+<p>Each question has a model answer, cross-questions an interviewer is likely to follow with (with short answers), and the trap to avoid. Filter by category, or use the search box.</p>
+<div class="chips" id="cats" role="group" aria-label="Filter by category"></div>
+{{ qa("qa1.txt", "qa2.txt") }}
+</section>
+
+{{ inc("quiz.html") }}
+{{ inc("cheat.html") }}
+
+<p class="faint" style="margin-top:48px;font-size:13px">Generated by <code>scripts/render_docs.py</code> from <code>reports/metrics.json</code> and <code>config/</code>. Business-value figures are scenario outputs from labelled assumptions, not airline data. Not affiliated with Airbus or IndiGo.</p>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+{
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // maths
+  try { renderMathInElement(document.body, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "\\(", right: "\\)", display: false }], throwOnError: false }); } catch (e) {}
+  // diagrams
+  const dark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+  try { mermaid.initialize({ startOnLoad: false, theme: dark() ? "dark" : "neutral", fontFamily: "IBM Plex Sans", securityLevel: "strict" }); mermaid.run({ querySelector: ".mermaid" }); } catch (e) {}
+  // charts
+  // tokens use light-dark(), which canvas cannot parse: resolve them through a probe element
+  const probe = document.createElement("span"); probe.hidden = true; document.body.append(probe);
+  const css = (v) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color || "#888"; };
+  const charts = [];
+  const drawCharts = () => {
+    charts.splice(0).forEach((c) => c.destroy());
+    if (!window.Chart) return;
+    Chart.defaults.font.family = "'IBM Plex Sans', system-ui, sans-serif"; Chart.defaults.color = css("--ink2"); Chart.defaults.borderColor = css("--hair");
+    for (const el of $$("canvas[data-chart]")) {
+      const spec = JSON.parse(el.dataset.chart);
+      spec.data.datasets.forEach((d) => { d.borderColor = css(d.c || "--ink2"); d.backgroundColor = css(d.c || "--ink2"); d.borderWidth = 2; d.pointRadius = 3; });
+      charts.push(new Chart(el, { type: spec.type, data: spec.data, options: { animation: false, responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: spec.data.datasets.length > 1, labels: { boxWidth: 12 } } },
+        scales: { x: { title: { display: true, text: spec.x } }, y: { title: { display: true, text: spec.y }, beginAtZero: !!spec.zero } } } }));
+    }
+  };
+  drawCharts();
+  document.fonts?.ready.then(drawCharts);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawCharts);
+  new MutationObserver(drawCharts).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  // Q&A category chips
+  const cats = [...new Set($$("details.qa").map((d) => d.dataset.cat))];
+  let cat = "All";
+  $("#cats").innerHTML = ["All", ...cats].map((c) => `<button type="button" aria-pressed="${c === "All"}">${c}</button>`).join("");
+  const applyFilter = () => {
+    const t = $("#q").value.trim().toLowerCase();
+    let hits = 0;
+    for (const d of $$("details.qa")) {
+      const okCat = cat === "All" || d.dataset.cat === cat, okText = !t || d.textContent.toLowerCase().includes(t);
+      d.classList.toggle("hide", !(okCat && okText));
+      if (okCat && okText && t) { hits++; d.open = true; } else if (!t) d.open = false;
+    }
+    const shown = new Set($$("details.qa:not(.hide)").map((d) => d.dataset.cat));
+    for (const h of $$("h3.qcat")) h.classList.toggle("hide", !shown.has(h.textContent));
+    for (const s of $$("main section[data-s]")) {
+      const m = !t || s.textContent.toLowerCase().includes(t);
+      s.classList.toggle("hide", !m);
+      if (m && t) hits++;
+    }
+    $("#hits").textContent = t ? `${hits} matching sections and questions` : "";
+  };
+  $("#cats").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    cat = b.textContent; $$("#cats button").forEach((x) => x.setAttribute("aria-pressed", x === b)); applyFilter();
+  });
+  $("#q").addEventListener("input", applyFilter);
+  // TOC highlight
+  const links = $$("#tocl a"), byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { links.forEach((a) => a.classList.remove("on")); byId.get(e.target.id)?.classList.add("on"); } }), { rootMargin: "0px 0px -70% 0px" });
+  $$("main section[id]").forEach((s) => io.observe(s));
+  // quiz
+  let score = 0, done = 0;
+  for (const q of $$(".quiz .q")) {
+    q.querySelector(".show").addEventListener("click", () => q.classList.add("shown"));
+    for (const b of q.querySelectorAll("[data-mark]")) b.addEventListener("click", () => {
+      if (q.dataset.marked) return; q.dataset.marked = 1; done++;
+      if (b.dataset.mark === "1") { score++; q.classList.add("right"); } else q.classList.add("wrong");
+      $("#score").textContent = `${score} / ${done} marked right`;
+    });
+  }
+  $("#reset")?.addEventListener("click", () => { score = 0; done = 0; $$(".quiz .q").forEach((q) => { q.className = "q"; delete q.dataset.marked; }); $("#score").textContent = ""; });
+}
+</script>
+</body>
+</html>

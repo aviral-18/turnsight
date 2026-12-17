@@ -1,0 +1,669 @@
+{
+ "scenario": {
+  "label": "LCC BASELINE \u2014 A321neo 220Y, contact stand, 1 door, zone back-to-front",
+  "aircraft": "A321neo",
+  "pax": null,
+  "stand": "contact",
+  "doors": 1,
+  "boarding_strategy": "back_to_front",
+  "boarding_source": "agent_model",
+  "fste_1r": null,
+  "fste_4r": null,
+  "catering_trucks": 1,
+  "cleaning_crew_size": 4,
+  "cleaning_fixed_min": null,
+  "fuel": true,
+  "fuel_uplift_l": null,
+  "fuel_with_pax": false,
+  "water_lav": true,
+  "cargo_mode": "bulk",
+  "belt_loaders": 1,
+  "chocks_gpu": true,
+  "disruptions": true,
+  "disruption_toggles": {},
+  "forced_delays": {},
+  "param_overrides": {},
+  "airbus_trt_min": null
+ },
+ "tat_min": 42.73,
+ "pax": 190,
+ "critical_path": [
+  "PAX_DOOR_1L",
+  "DEBOARD_1L",
+  "CAT_1R",
+  "CAT_4R",
+  "BOARD",
+  "LPS_HEADCOUNT",
+  "DOORS_CLOSED"
+ ],
+ "events": [
+  {
+   "turn": 0,
+   "task": "ON_BLOCKS",
+   "phase": "milestone",
+   "start": 0.0,
+   "end": 0.0,
+   "unit": null,
+   "location": null
+  },
+  {
+   "turn": 0,
+   "task": "CHOCKS_GPU",
+   "phase": "work",
+   "start": 0.0,
+   "end": 1.0,
+   "unit": null,
+   "location": null
+  },
+  {
+   "turn": 0,
+   "task": "PAX_DOOR_1L",
+   "phase": "work",
+   "start": 0.0,
+   "end": 2.0,
+   "unit": null,
+   "location": "1L"
+  },
+  {
+   "turn": 0,
+   "task": "BAGS_READY",
+   "phase": "work",
+   "start": 0.0,
+   "end": 16.530693079367182,
+   "unit": null,
+   "location": null
+  },
+  {
+   "turn": 0,
+   "task": "WATER",
+   "phase": "setup",
+   "start": 1.0,
+   "end": 3.0,
+   "unit": "water_truck#1",
+   "location": "aft_L"
+  },
+  {
+   "turn": 0,
+   "task": "UNLOAD_FWD",
+   "phase": "setup",
+   "start": 1.0,
+   "end": 3.0,
+   "unit": "belt_loader#1",
+   "location": "fwd_hold"
+  },
+  {
+   "turn": 0,
+   "task": "FUEL",
+   "phase": "setup",
+   "start": 1.0,
+   "end": 3.5,
+   "unit": "fuel_bowser#1",
+   "location": "wing_R"
+  },
+  {
+   "turn": 0,
+   "task": "CAT_1R",
+   "phase": "setup",
+   "start": 2.0,
+   "end": 4.0,
+   "unit": "catering_truck#1",
+   "location": "1R"
+  },
+  {
+   "turn": 0,
+   "task": "DEBOARD_1L",
+   "phase": "work",
+   "start": 2.0,
+   "end": 10.851926479864957,
+   "unit": null,
+   "location": "1L"
+  },
+  {
+   "turn": 0,
+   "task": "UNLOAD_FWD",
+   "phase": "work",
+   "start": 3.0,
+   "end": 7.345011261256965,
+   "unit": "belt_loader#1",
+   "location": "fwd_hold"
+  },
+  {
+   "turn": 0,
+   "task": "WATER",
+   "phase": "work",
+   "start": 3.0,
+   "end": 7.666042120085256,
+   "unit": "water_truck#1",
+   "location": "aft_L"
+  },
+  {
+   "turn": 0,
+   "task": "UNLOAD_FWD",
+   "phase": "teardown",
+   "start": 7.345011261256965,
+   "end": 8.845011261256964,
+   "unit": "belt_loader#1",
+   "location": "fwd_hold"
+  },
+  {
+   "turn": 0,
+   "task": "WATER",
+   "phase": "teardown",
+   "start": 7.666042120085256,
+   "end": 8.766042120085256,
+   "unit": "water_truck#1",
+   "location": "aft_L"
+  },
+  {
+   "turn": 0,
+   "task": "LAV",
+   "phase": "setup",
+   "start": 8.766042120085256,
+   "end": 10.866042120085256,
+   "unit": "lav_truck#1",
+   "location": "tail"
+  },
+  {
+   "turn": 0,
+   "task": "UNLOAD_AFT",
+   "phase": "travel",
+   "start": 8.845011261256964,
+   "end": 10.74255836567283,
+   "unit": "belt_loader#1",
+   "location": "aft_hold"
+  },
+  {
+   "turn": 0,
+   "task": "UNLOAD_AFT",
+   "phase": "setup",
+   "start": 10.74255836567283,
+   "end": 12.74255836567283,
+   "unit": "belt_loader#1",
+   "location": "aft_hold"
+  },
+  {
+   "turn": 0,
+   "task": "DEBOARD_DONE",
+   "phase": "milestone",
+   "start": 10.851926479864957,
+   "end": 10.851926479864957,
+   "unit": null,
+   "location": null
+  },
+  {
+   "turn": 0,
+   "task": "CAT_1R",
+   "phase": "work",
+   "start": 10.851926479864957,
+   "end": 13.453649950079456,
+   "unit": "catering_truck#1",
+   "location": "1R"
+  },
+  {
+   "turn": 0,
+   "task": "FUEL",
+   "phase": "work",
+   "start": 10.851926479864957,
+   "end": 16.88943915977915,
+   "unit": "fuel_bowser#1",
+   "location": "wing_R"
+  },
+  {
+   "turn": 0,
+   "task": "CLEAN",
+   "phase": "work",
+   "start": 10.851926479864957,
+   "end": 20.06482919835801,
+   "unit": "cleaning_crew#1",
+   "location": "cabin"
+  },
+  {
+   "turn": 0,
+   "task": "LAV",
+   "phase": "work",
+   "start": 10.866042120085256,
+   "end": 17.7622707600731,
+   "unit": "lav_truck#1",
+   "location": "tail"
+  },
+  {
+   "turn": 0,
+   "task": "UNLOAD_AFT",
+   "phase": "work",
+   "start": 12.74255836567283,
+   "end": 18.053127684986897,
+   "unit": "belt_loader#1",
+   "location": "aft_hold"
+  },
+  {
+   "turn": 0,
+   "task": "CAT_1R",
+   "phase": "teardown",
+   "start": 13.453649950079456,
+   "end": 14.953649950079456,
+   "unit": "catering_truck#1",
+   "location": "1R"
+  },
+  {
+   "turn": 0,
+   "task": "CAT_4R",
+   "phase": "travel",
+   "start": 14.953649950079456,
+   "end": 16.953649950079456,
+   "unit": "catering_truck#1",
+   "location": "4R"
+  },
+  {
+   "turn": 0,
+   "task": "FUEL",
+   "phase": "teardown",
+   "start": 16.88943915977915,
+   "end": 19.38943915977915,
+   "unit": "fuel_bowser#1",
+   "location": "wing_R"
+  },
+  {
+   "turn": 0,
+   "task": "CAT_4R",
+   "phase": "setup",
+   "start": 16.953649950079456,
+   "end": 18.953649950079456,
+   "unit": "catering_truck#1",
+   "location": "4R"
+  },
+  {
+   "turn": 0,
+   "task": "LAV",
+   "phase": "teardown",
+   "start": 17.7622707600731,
+   "end": 18.862270760073102,
+   "unit": "lav_truck#1",
+   "location": "tail"
+  },
+  {
+   "turn": 0,
+   "task": "UNLOAD_AFT",
+   "phase": "teardown",
+   "start": 18.053127684986897,
+   "end": 18.053127684986897,
+   "unit": "belt_loader#1",
+   "location": "aft_hold"
+  },
+  {
+   "turn": 0,
+   "task": "LOAD_AFT",
+   "phase": "travel",
+   "start": 18.053127684986897,
+   "end": 18.053127684986897,
+   "unit": "belt_loader#1",
+   "location": "aft_hold"
+  },
+  {
+   "turn": 0,
+   "task": "LOAD_AFT",
+   "phase": "setup",
+   "start": 18.053127684986897,
+   "end": 18.053127684986897,
+   "unit": "belt_loader#1",
+   "location": "aft_hold"
+  },
+  {
+   "turn": 0,
+   "task": "LOAD_AFT",
+   "phase": "work",
+   "start": 18.053127684986897,
+   "end": 26.317201706720816,
+   "unit": "belt_loader#1",
+   "location": "aft_hold"
+  },
+  {
+   "turn": 0,
+   "task": "CAT_4R",
+   "phase": "work",
+   "start": 18.953649950079456,
+   "end": 22.856235155401205,
+   "unit": "catering_truck#1",
+   "location": "4R"
+  },
+  {
+   "turn": 0,
+   "task": "CAT_4R",
+   "phase": "teardown",
+   "start": 22.856235155401205,
+   "end": 24.356235155401205,
+   "unit": "catering_truck#1",
+   "location": "4R"
+  },
+  {
+   "turn": 0,
+   "task": "BOARD",
+   "phase": "work",
+   "start": 22.856235155401205,
+   "end": 39.17907343654906,
+   "unit": null,
+   "location": "1L"
+  },
+  {
+   "turn": 0,
+   "task": "LOAD_AFT",
+   "phase": "teardown",
+   "start": 26.317201706720816,
+   "end": 27.817201706720816,
+   "unit": "belt_loader#1",
+   "location": "aft_hold"
+  },
+  {
+   "turn": 0,
+   "task": "LOAD_FWD",
+   "phase": "travel",
+   "start": 27.817201706720816,
+   "end": 29.714748811136683,
+   "unit": "belt_loader#1",
+   "location": "fwd_hold"
+  },
+  {
+   "turn": 0,
+   "task": "LOAD_FWD",
+   "phase": "setup",
+   "start": 29.714748811136683,
+   "end": 31.714748811136683,
+   "unit": "belt_loader#1",
+   "location": "fwd_hold"
+  },
+  {
+   "turn": 0,
+   "task": "LOAD_FWD",
+   "phase": "work",
+   "start": 31.714748811136683,
+   "end": 38.47626391982807,
+   "unit": "belt_loader#1",
+   "location": "fwd_hold"
+  },
+  {
+   "turn": 0,
+   "task": "LOAD_FWD",
+   "phase": "teardown",
+   "start": 38.47626391982807,
+   "end": 39.97626391982807,
+   "unit": "belt_loader#1",
+   "location": "fwd_hold"
+  },
+  {
+   "turn": 0,
+   "task": "LOADSHEET",
+   "phase": "work",
+   "start": 39.17907343654906,
+   "end": 40.87751263038284,
+   "unit": null,
+   "location": null
+  },
+  {
+   "turn": 0,
+   "task": "LPS_HEADCOUNT",
+   "phase": "work",
+   "start": 39.17907343654906,
+   "end": 41.22992696749752,
+   "unit": null,
+   "location": "1L"
+  },
+  {
+   "turn": 0,
+   "task": "DOORS_CLOSED",
+   "phase": "work",
+   "start": 41.22992696749752,
+   "end": 42.72992696749752,
+   "unit": null,
+   "location": "1L"
+  },
+  {
+   "turn": 0,
+   "task": "OFF_BLOCKS",
+   "phase": "milestone",
+   "start": 42.72992696749752,
+   "end": 42.72992696749752,
+   "unit": null,
+   "location": null
+  }
+ ],
+ "waits": [
+  {
+   "turn": 0,
+   "task": "CLEAN",
+   "resource": "cleaning_crew",
+   "wait": 0.0
+  },
+  {
+   "turn": 0,
+   "task": "CAT_1R",
+   "resource": "catering_truck",
+   "wait": 0.0
+  },
+  {
+   "turn": 0,
+   "task": "FUEL",
+   "resource": "fuel_bowser",
+   "wait": 0.0
+  },
+  {
+   "turn": 0,
+   "task": "WATER",
+   "resource": "water_truck",
+   "wait": 0.0
+  },
+  {
+   "turn": 0,
+   "task": "LAV",
+   "resource": "lav_truck",
+   "wait": 0.0
+  },
+  {
+   "turn": 0,
+   "task": "UNLOAD_FWD",
+   "resource": "belt_loader",
+   "wait": 0.0
+  },
+  {
+   "turn": 0,
+   "task": "UNLOAD_AFT",
+   "resource": "belt_loader",
+   "wait": 8.845011261256964
+  },
+  {
+   "turn": 0,
+   "task": "CAT_4R",
+   "resource": "catering_truck",
+   "wait": 14.953649950079456
+  },
+  {
+   "turn": 0,
+   "task": "LOAD_AFT",
+   "resource": "belt_loader",
+   "wait": 18.053127684986897
+  },
+  {
+   "turn": 0,
+   "task": "LOAD_FWD",
+   "resource": "belt_loader",
+   "wait": 27.817201706720816
+  }
+ ],
+ "resources": [
+  {
+   "unit": "catering_truck#1",
+   "resource": "catering_truck",
+   "busy_min": 13.504,
+   "travel_min": 2.0,
+   "held_idle_min": 8.852,
+   "utilisation": 0.316,
+   "jobs": [
+    "T0:CAT_1R",
+    "T0:CAT_4R"
+   ]
+  },
+  {
+   "unit": "belt_loader#1",
+   "resource": "belt_loader",
+   "busy_min": 35.181,
+   "travel_min": 3.795,
+   "held_idle_min": 1.0,
+   "utilisation": 0.8233,
+   "jobs": [
+    "T0:UNLOAD_FWD",
+    "T0:UNLOAD_AFT",
+    "T0:LOAD_AFT",
+    "T0:LOAD_FWD"
+   ]
+  },
+  {
+   "unit": "fuel_bowser#1",
+   "resource": "fuel_bowser",
+   "busy_min": 11.038,
+   "travel_min": 0.0,
+   "held_idle_min": 8.352,
+   "utilisation": 0.2583,
+   "jobs": [
+    "T0:FUEL"
+   ]
+  },
+  {
+   "unit": "cleaning_crew#1",
+   "resource": "cleaning_crew",
+   "busy_min": 9.213,
+   "travel_min": 0.0,
+   "held_idle_min": 10.852,
+   "utilisation": 0.2156,
+   "jobs": [
+    "T0:CLEAN"
+   ]
+  },
+  {
+   "unit": "water_truck#1",
+   "resource": "water_truck",
+   "busy_min": 7.766,
+   "travel_min": 0.0,
+   "held_idle_min": 1.0,
+   "utilisation": 0.1817,
+   "jobs": [
+    "T0:WATER"
+   ]
+  },
+  {
+   "unit": "lav_truck#1",
+   "resource": "lav_truck",
+   "busy_min": 10.096,
+   "travel_min": 0.0,
+   "held_idle_min": 8.766,
+   "utilisation": 0.2363,
+   "jobs": [
+    "T0:LAV"
+   ]
+  }
+ ],
+ "assumptions_used": {
+  "CHOCKS_GPU": [
+   "chocks_gpu_min"
+  ],
+  "PAX_DOOR_1L": [
+   "pax_door_open_min"
+  ],
+  "PAX_DOOR_4L": [
+   "pax_door_open_min"
+  ],
+  "DEBOARD_1L": [
+   "load_factor",
+   "deboard_rate_pbb",
+   "deboard_rate_stairs",
+   "p_prm",
+   "prm_deboard_extra_min"
+  ],
+  "DEBOARD_4L": [
+   "load_factor",
+   "deboard_rate_stairs"
+  ],
+  "BAGS_READY": [
+   "outbound_bags_ready_min"
+  ],
+  "CLEAN": [
+   "cleaning_workload_person_min",
+   "cleaning_crew_size",
+   "cleaning_crew_efficiency_large"
+  ],
+  "CAT_1R": [
+   "catering_pos_open_min",
+   "trolley_exchange_min_per_fste",
+   "fste_1r_lcc",
+   "catering_close_remove_min",
+   "p_late_catering"
+  ],
+  "CAT_4R": [
+   "catering_pos_open_min",
+   "trolley_exchange_min_per_fste",
+   "fste_4r_lcc",
+   "catering_close_remove_min",
+   "catering_drive_between_doors_min"
+  ],
+  "FUEL": [
+   "fuel_pos_connect_min",
+   "fuel_uplift_l",
+   "fuel_flow_lpm",
+   "p_late_bowser",
+   "fuel_with_pax_setup_min"
+  ],
+  "WATER": [
+   "water_pos_min",
+   "water_service_min",
+   "water_remove_min"
+  ],
+  "LAV": [
+   "lav_pos_min",
+   "lav_service_min",
+   "lav_remove_min"
+  ],
+  "UNLOAD_FWD": [
+   "hold_open_pos_min",
+   "bags_per_pax",
+   "fwd_hold_share",
+   "bulk_unload_rate"
+  ],
+  "UNLOAD_AFT": [
+   "hold_open_pos_min",
+   "bags_per_pax",
+   "fwd_hold_share",
+   "bulk_unload_rate",
+   "loader_reposition_min"
+  ],
+  "LOAD_FWD": [
+   "bags_per_pax",
+   "bulk_load_rate",
+   "outbound_bags_ready_min",
+   "hold_close_remove_min"
+  ],
+  "LOAD_AFT": [
+   "bags_per_pax",
+   "bulk_load_rate",
+   "outbound_bags_ready_min",
+   "p_no_show_offload",
+   "offload_min"
+  ],
+  "BOARD": [
+   "load_factor",
+   "ab_walk_s_per_row",
+   "ab_stow_s_per_bag",
+   "ab_seat_interference_s",
+   "boarding_rate_airbus",
+   "remote_stand_extra_min",
+   "prm_board_extra_min"
+  ],
+  "LPS_HEADCOUNT": [
+   "lps_headcount_min"
+  ],
+  "LOADSHEET": [
+   "loadsheet_min",
+   "p_late_loadsheet",
+   "late_loadsheet_delay_min"
+  ],
+  "DOORS_CLOSED": [
+   "pax_door_close_min"
+  ]
+ }
+}

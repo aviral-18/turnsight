@@ -1,0 +1,748 @@
+# TurnSight assumptions register — single source of truth for every model parameter.
+#
+# Every entry: value, distribution, unit, source, confidence, group, description.
+#   confidence: sourced | derived | engineering_estimate
+#     sourced              -> value read directly from a cited document
+#     derived              -> computed from sourced values (derivation stated in `source`)
+#     engineering_estimate -> not in any source; MUST appear in sensitivity analysis
+#   distribution types:
+#     fixed                          -> always `value`
+#     lognormal  {mean, cv}          -> lognormal with given arithmetic mean & coefficient of variation
+#     triangular {low, mode, high}
+#     bernoulli  {p}                 -> disruption occurrence probability
+#   spread: who set the spread of the distribution (the value may be sourced while the spread is an estimate).
+#   sensitivity: true if the parameter is varied in OAT + Sobol (all stochastic or estimated params are).
+#
+# AC = "Airbus, A321 Aircraft Characteristics – Airport and Maintenance Planning (AC), Rev. Jul 01/26"
+#      (file aca32101-jul-2026.pdf). Section/figure numbers refer to that document.
+# NOTE: the supplied AC document covers the A321 family only (A321-100/-200/neo/neo-ACF/neo-XLR).
+#       No A320 data exists in it; the A320neo variant below is explicitly derived/estimated.
+
+meta:
+  primary_aircraft: A321neo
+  time_unit: min
+  document: "Airbus A321 AC, Rev. Jul 01/26 (aca32101-jul-2026.pdf)"
+
+parameters:
+  # ---------------------------------------------------------------- aircraft & cabin
+  seats_a321neo:
+    value: 220
+    distribution: {type: fixed}
+    unit: seats
+    source: "AC §2-4-1 Fig 2-4-1-991-004-A01 (single-class high density, 6 abreast, 28/29 in pitch, 220 seats)"
+    confidence: sourced
+    group: aircraft
+    description: "A321neo single-class seat count used for the LCC baseline"
+  seat_rows_a321neo:
+    value: 37
+    distribution: {type: fixed}
+    unit: rows
+    source: "Derived: 220 seats / 6 abreast = 36 full rows + one 4-seat row (AC Fig 2-4-1-991-004-A01)"
+    confidence: derived
+    group: aircraft
+    description: "Rows in the boarding agent model cabin"
+  seats_a320neo:
+    value: 186
+    distribution: {type: fixed}
+    unit: seats
+    source: "Not in supplied AC (A321-only). Typical A320neo single-class high-density layout; 31 rows x 6"
+    confidence: engineering_estimate
+    group: aircraft
+    description: "A320neo variant seat count (variant only; not used in headline results)"
+  load_factor:
+    value: 0.90
+    distribution: {type: triangular, low: 0.80, mode: 0.90, high: 1.00}
+    unit: fraction
+    source: "Sample LCC load factor; not an IndiGo figure"
+    confidence: engineering_estimate
+    group: aircraft
+    description: "Passengers / seats on both inbound and outbound legs"
+  fuselage_length_m:
+    value: 44.51
+    distribution: {type: fixed}
+    unit: m
+    source: "AC §2-2-0 Fig 2-2-0-991-005-A01 sheet 2/4"
+    confidence: sourced
+    group: geometry
+    description: "Overall length (apron diagram)"
+  wingspan_m:
+    value: 35.80
+    distribution: {type: fixed}
+    unit: m
+    source: "AC §2-2-0 Fig 2-2-0-991-005-A01 sheet 3/4 (sharklets)"
+    confidence: sourced
+    group: geometry
+    description: "Wing span with sharklets (apron diagram)"
+  door1_station_m:
+    value: 5.02
+    distribution: {type: fixed}
+    unit: m from nose
+    source: "AC §2-7-0 Fig 2-7-0-991-004-A01 sheet 2/2"
+    confidence: sourced
+    group: geometry
+    description: "Door 1L/1R station"
+  door4_station_m:
+    value: 36.58
+    distribution: {type: fixed}
+    unit: m from nose
+    source: "AC §2-7-0 Fig 2-7-0-991-004-A01 sheet 2/2"
+    confidence: sourced
+    group: geometry
+    description: "Door 4L/4R station"
+  fwd_cargo_door_station_m:
+    value: 8.16
+    distribution: {type: fixed}
+    unit: m from nose
+    source: "AC §2-7-0 Fig 2-7-0-991-004-A01 sheet 2/2"
+    confidence: sourced
+    group: geometry
+    description: "FWD cargo door station (right side)"
+  aft_cargo_door_station_m:
+    value: 29.62
+    distribution: {type: fixed}
+    unit: m from nose
+    source: "AC §2-7-0 Fig 2-7-0-991-004-A01 sheet 2/2"
+    confidence: sourced
+    group: geometry
+    description: "AFT cargo door station (right side)"
+  bulk_cargo_door_station_m:
+    value: 33.22
+    distribution: {type: fixed}
+    unit: m from nose
+    source: "AC §2-7-0 Fig 2-7-0-991-004-A01 sheet 2/2"
+    confidence: sourced
+    group: geometry
+    description: "Bulk cargo door station (right side)"
+
+  # ---------------------------------------------------------------- GSE start / general
+  chocks_gpu_min:
+    value: 1.0
+    distribution: {type: fixed}
+    unit: min
+    source: "AC §5-2-0 para 2.F: 'Bridges/stairs t0 = 0; other equipment t = t0 + 1 min'"
+    confidence: sourced
+    group: general
+    description: "Chocks + GPU connection before other GSE may approach"
+
+  # ---------------------------------------------------------------- passenger handling
+  pax_door_open_min:
+    value: 2.0
+    distribution: {type: fixed}
+    unit: min
+    source: "AC §5-2-0 para 2.A: 'Equipment positioning + opening door = +2 min'"
+    confidence: sourced
+    group: passenger
+    description: "PBB/stairs positioning + door opening"
+  pax_door_close_min:
+    value: 1.5
+    distribution: {type: fixed}
+    unit: min
+    source: "AC §5-2-0 para 2.A: 'Closing door + equipment removal = +1.5 min'"
+    confidence: sourced
+    group: passenger
+    description: "Door closing + PBB/stairs removal"
+  deboard_rate_pbb:
+    value: 20.0
+    distribution: {type: lognormal, mean: 20.0, cv: 0.15}
+    spread: engineering_estimate
+    unit: pax/min/door
+    source: "AC §5-2-0 para 2.A: 'Deplaning rate = 20 pax/min' (spread: estimate)"
+    confidence: sourced
+    group: passenger
+    description: "Deplaning rate through a door served by a boarding bridge"
+  deboard_rate_stairs:
+    value: 18.0
+    distribution: {type: lognormal, mean: 18.0, cv: 0.15}
+    spread: engineering_estimate
+    unit: pax/min/door
+    source: "AC §5-2-0 para 4.A: 'Stairs deplaning rate = 18 pax/min'; consistent with Fig 5-3-0-991-004-A01 (110 pax in 6.1 min)"
+    confidence: sourced
+    group: passenger
+    description: "Deplaning rate through a door served by stairs"
+  boarding_rate_airbus:
+    value: 12.0
+    distribution: {type: fixed}
+    unit: pax/min/door
+    source: "AC §5-2-0 para 2.A and §5-3-0 para 2.A: 'Boarding rate = 12 pax/min (per door)'"
+    confidence: sourced
+    group: passenger
+    description: "Airbus planning boarding rate; used for validation runs and to calibrate the agent model"
+  lps_headcount_min:
+    value: 2.0
+    distribution: {type: triangular, low: 1.5, mode: 2.0, high: 3.5}
+    spread: engineering_estimate
+    unit: min
+    source: "AC §5-2-0 para 2.A: 'Last Pax Seating allowance (LPS) + headcounting = +2 min' (spread: estimate)"
+    confidence: sourced
+    group: passenger
+    description: "Last-passenger-seated allowance + headcount"
+  remote_stand_extra_min:
+    value: 1.0
+    distribution: {type: triangular, low: 0.0, mode: 1.0, high: 3.0}
+    unit: min
+    source: "Estimate: gap between bus arrival and first passenger at stairs (buses assumed staged on time)"
+    confidence: engineering_estimate
+    group: passenger
+    description: "Extra boarding start lag at remote stands"
+
+  # ---------------------------------------------------------------- boarding agent model
+  ab_walk_s_per_row:
+    value: 0.9
+    distribution: {type: lognormal, mean: 0.9, cv: 0.2}
+    unit: s/row
+    source: "Estimate: ~0.8 m/s aisle walking speed over a 28/29 in (0.72 m) pitch (AC Fig 2-4-1-991-004-A01 pitch)"
+    confidence: engineering_estimate
+    group: boarding_model
+    description: "Time for a passenger to advance one row in a free aisle"
+  ab_bag_probs:
+    value: [0.20, 0.65, 0.15]
+    distribution: {type: fixed}
+    unit: P(0,1,2 cabin bags)
+    source: "Estimate for an LCC with a single cabin-bag allowance"
+    confidence: engineering_estimate
+    group: boarding_model
+    description: "Distribution of cabin bags per passenger"
+  ab_stow_s_per_bag:
+    value: 8.0
+    distribution: {type: lognormal, mean: 8.0, cv: 0.5}
+    unit: s/bag
+    source: "Estimate; order of magnitude consistent with stochastic boarding models (Schultz 2018, Aerospace 5(1):27)"
+    confidence: engineering_estimate
+    group: boarding_model
+    description: "Aisle-blocking time to stow one bag"
+  ab_seat_interference_s:
+    value: 6.0
+    distribution: {type: lognormal, mean: 6.0, cv: 0.4}
+    unit: s/blocking pax
+    source: "Estimate; seat-shuffle mechanics per Steffen 2008 (J. Air Transp. Mgmt 14(3)) and Schultz 2018"
+    confidence: engineering_estimate
+    group: boarding_model
+    description: "Extra aisle time per already-seated passenger who must stand up to let one in"
+  ab_door_headway_s:
+    value: 4.16
+    distribution: {type: fixed}
+    unit: s/pax
+    source: "Derived: calibrated so random boarding through one door of the 220-seat cabin (90% LF) gives ~12 pax/min (AC §5-2-0 rate)"
+    confidence: derived
+    group: boarding_model
+    description: "Minimum headway between passengers entering at a door"
+  ab_dual_door_split_row:
+    value: 19
+    distribution: {type: fixed}
+    unit: row
+    source: "Derived: rows 1-19 via door 1L, rows 20-37 via door 4L — split near cabin midpoint between door stations 5.02 m / 36.58 m (AC Fig 2-7-0-991-004-A01)"
+    confidence: derived
+    group: boarding_model
+    description: "First row served by the rear door in dual-door boarding is split_row+1"
+
+  # ---------------------------------------------------------------- catering
+  catering_pos_open_min:
+    value: 2.0
+    distribution: {type: fixed}
+    unit: min
+    source: "AC §5-2-0 para 2.E: 'Equipment positioning + opening door = +2 min'"
+    confidence: sourced
+    group: catering
+    description: "Catering truck positioning + door opening"
+  catering_close_remove_min:
+    value: 1.5
+    distribution: {type: fixed}
+    unit: min
+    source: "AC §5-2-0 para 2.E: 'Closing door + equipment removal = +1.5 min'"
+    confidence: sourced
+    group: catering
+    description: "Door closing + truck removal"
+  catering_drive_between_doors_min:
+    value: 2.0
+    distribution: {type: fixed}
+    unit: min
+    source: "AC §5-2-0 para 2.E: 'Time to drive from one door to the other = +2 min'"
+    confidence: sourced
+    group: catering
+    description: "Single truck repositioning 1R -> 4R"
+  trolley_exchange_min_per_fste:
+    value: 1.2
+    distribution: {type: lognormal, mean: 1.2, cv: 0.2}
+    spread: engineering_estimate
+    unit: min/FSTE
+    source: "AC §5-2-0 para 2.E: 'Time for trolley exchange = 1.2 min per FSTE' (spread: estimate)"
+    confidence: sourced
+    group: catering
+    description: "Trolley exchange time per full-size trolley equivalent"
+  fste_1r_full:
+    value: 4
+    distribution: {type: fixed}
+    unit: FSTE
+    source: "AC §5-2-0 para 2.E: '4 FSTE at door 1R'"
+    confidence: sourced
+    group: catering
+    description: "Full-service catering load at 1R (validation scenario)"
+  fste_4r_full:
+    value: 10
+    distribution: {type: fixed}
+    unit: FSTE
+    source: "AC §5-2-0 para 2.E: '10 FSTE at door 4R'"
+    confidence: sourced
+    group: catering
+    description: "Full-service catering load at 4R (validation scenario)"
+  fste_1r_lcc:
+    value: 2
+    distribution: {type: fixed}
+    unit: FSTE
+    source: "Estimate: buy-on-board LCC galley exchange is a fraction of full service"
+    confidence: engineering_estimate
+    group: catering
+    description: "LCC catering load at 1R"
+  fste_4r_lcc:
+    value: 3
+    distribution: {type: fixed}
+    unit: FSTE
+    source: "Estimate: buy-on-board LCC galley exchange is a fraction of full service"
+    confidence: engineering_estimate
+    group: catering
+    description: "LCC catering load at 4R"
+
+  # ---------------------------------------------------------------- cleaning
+  cleaning_workload_person_min:
+    value: 36.0
+    distribution: {type: triangular, low: 26.0, mode: 36.0, high: 52.0}
+    unit: person-min
+    source: "Estimate: quick-turn cabin tidy of a 220-seat cabin (AC states only 'cleaning is performed in available time')"
+    confidence: engineering_estimate
+    group: cleaning
+    description: "Cabin cleaning effort; duration = workload / (crew size x crew efficiency)"
+  cleaning_crew_size:
+    value: 4
+    distribution: {type: fixed}
+    unit: persons
+    source: "Sample station resourcing"
+    confidence: engineering_estimate
+    group: cleaning
+    description: "Cleaners per crew (scenario lever)"
+  cleaning_crew_efficiency_large:
+    value: 0.85
+    distribution: {type: triangular, low: 0.70, mode: 0.85, high: 0.95}
+    unit: fraction
+    source: "Estimate: diminishing returns above 4 cleaners in one narrow-body cabin (aisle congestion)"
+    confidence: engineering_estimate
+    group: cleaning
+    description: "Per-person efficiency applied to crew members beyond the 4th"
+  cleaning_validation_min:
+    value: 22.3
+    distribution: {type: fixed}
+    unit: min
+    source: "Derived: Fig 5-2-0-991-007-A01 cleaning bar 11.2 -> 33.5 min ('available time')"
+    confidence: derived
+    group: cleaning
+    description: "Cleaning duration used only in the Airbus full-servicing validation run"
+  cleaning_validation_outstation_min:
+    value: 2.4
+    distribution: {type: fixed}
+    unit: min
+    source: "Derived: Fig 5-3-0-991-004-A01 cleaning bar 8.1 -> 10.5 min ('available time')"
+    confidence: derived
+    group: cleaning
+    description: "Cleaning duration used only in the Airbus outstation validation run"
+
+  # ---------------------------------------------------------------- fuel
+  fuel_pos_connect_min:
+    value: 2.5
+    distribution: {type: fixed}
+    unit: min
+    source: "AC §5-2-0 para 2.C: 'Dispenser positioning/removal + connection/disconnection times = +2.5 min'; Fig 5-2-0-991-007 bars 8.7-11.2 / 25.5-28.0"
+    confidence: sourced
+    group: fuel
+    description: "Dispenser positioning + hose connection (same value for removal)"
+  fuel_flow_lpm:
+    value: 1400.0
+    distribution: {type: lognormal, mean: 1400.0, cv: 0.10}
+    spread: engineering_estimate
+    unit: L/min
+    source: "Derived: 20 000 L in 14.3 min (AC §5-2-0 para 2.C; Fig 5-2-0-991-007-A01 refuel bar 11.2 -> 25.5 min)"
+    confidence: derived
+    group: fuel
+    description: "Effective single-hose refuel flow at 50 psig"
+  fuel_uplift_l:
+    value: 7000.0
+    distribution: {type: triangular, low: 5000.0, mode: 7000.0, high: 10000.0}
+    unit: L
+    source: "Estimate: short-haul (~1.5 h) sector uplift for an A321neo"
+    confidence: engineering_estimate
+    group: fuel
+    description: "Fuel uplift per turn"
+  fuel_with_pax_setup_min:
+    value: 1.0
+    distribution: {type: triangular, low: 0.5, mode: 1.0, high: 2.0}
+    unit: min
+    source: "Estimate: extra safety coordination (cabin crew notified, exits/stairs kept clear) when fuelling with passengers on board"
+    confidence: engineering_estimate
+    group: fuel
+    description: "Additional setup when refuelling with passengers on board (only where permitted)"
+
+  # ---------------------------------------------------------------- water & toilet
+  water_pos_min:
+    value: 2.0
+    distribution: {type: fixed}
+    unit: min
+    source: "Derived: Fig 5-2-0-991-007-A01 potable water GSE bar 0.9 -> 2.9 min"
+    confidence: derived
+    group: water_waste
+    description: "Water truck positioning"
+  water_service_min:
+    value: 4.0
+    distribution: {type: lognormal, mean: 4.0, cv: 0.2}
+    spread: engineering_estimate
+    unit: min
+    source: "Derived: Fig 5-2-0-991-007-A01 activity bar 2.9 -> 6.9 min (200 L, 100% uplift)"
+    confidence: derived
+    group: water_waste
+    description: "Potable water uplift"
+  water_remove_min:
+    value: 1.1
+    distribution: {type: fixed}
+    unit: min
+    source: "Derived: Fig 5-2-0-991-007-A01 bar 6.9 -> 8.0 min"
+    confidence: derived
+    group: water_waste
+    description: "Water truck removal"
+  lav_pos_min:
+    value: 2.1
+    distribution: {type: fixed}
+    unit: min
+    source: "Derived: Fig 5-2-0-991-007-A01 toilet GSE bar 7.9 -> 10.0 min"
+    confidence: derived
+    group: water_waste
+    description: "Lavatory truck positioning"
+  lav_service_min:
+    value: 4.9
+    distribution: {type: lognormal, mean: 4.9, cv: 0.2}
+    spread: engineering_estimate
+    unit: min
+    source: "Derived: Fig 5-2-0-991-007-A01 activity bar 10.0 -> 14.9 min (draining + rinsing)"
+    confidence: derived
+    group: water_waste
+    description: "Toilet servicing"
+  lav_remove_min:
+    value: 1.1
+    distribution: {type: fixed}
+    unit: min
+    source: "Derived: Fig 5-2-0-991-007-A01 bar 14.9 -> 16.0 min"
+    confidence: derived
+    group: water_waste
+    description: "Lavatory truck removal"
+
+  # ---------------------------------------------------------------- cargo / baggage
+  hold_open_pos_min:
+    value: 2.0
+    distribution: {type: fixed}
+    unit: min
+    source: "AC §5-2-0 para 2.B: 'Opening door + equipment positioning = +2 min'"
+    confidence: sourced
+    group: cargo
+    description: "Cargo door opening + loader positioning"
+  hold_close_remove_min:
+    value: 1.5
+    distribution: {type: fixed}
+    unit: min
+    source: "AC §5-2-0 para 2.B: 'Equipment removal + closing door = +1.5 min'"
+    confidence: sourced
+    group: cargo
+    description: "Loader removal + cargo door closing"
+  bulk_unload_rate:
+    value: 15.0
+    distribution: {type: lognormal, mean: 15.0, cv: 0.15}
+    spread: engineering_estimate
+    unit: items/min
+    source: "AC §5-2-0 para 5.B (bulk loading system): 'Unloading = 15 item/min'"
+    confidence: sourced
+    group: cargo
+    description: "Bulk hold unload rate with one belt loader"
+  bulk_load_rate:
+    value: 10.0
+    distribution: {type: lognormal, mean: 10.0, cv: 0.15}
+    spread: engineering_estimate
+    unit: items/min
+    source: "AC §5-2-0 para 5.B (bulk loading system): 'Loading = 10 item/min'"
+    confidence: sourced
+    group: cargo
+    description: "Bulk hold load rate with one belt loader"
+  bags_per_pax:
+    value: 0.8
+    distribution: {type: triangular, low: 0.6, mode: 0.8, high: 1.0}
+    unit: checked bags/pax
+    source: "Estimate for domestic short-haul LCC (checked-bag allowance, no transfer)"
+    confidence: engineering_estimate
+    group: cargo
+    description: "Checked bags per passenger (inbound and outbound)"
+  fwd_hold_share:
+    value: 0.45
+    distribution: {type: fixed}
+    unit: fraction
+    source: "Derived: AC §5-2-0 para 5.B, 93 FWD vs 113 AFT items (93/206 = 0.45)"
+    confidence: derived
+    group: cargo
+    description: "Share of bags carried in the FWD hold"
+  loader_reposition_min:
+    value: 1.5
+    distribution: {type: triangular, low: 1.0, mode: 1.5, high: 3.0}
+    unit: min
+    source: "Estimate: belt-loader drive between FWD and AFT cargo doors (~21 m apart, AC Fig 2-7-0-991-004-A01)"
+    confidence: engineering_estimate
+    group: cargo
+    description: "Belt loader travel between holds of the same aircraft"
+  outbound_bags_ready_min:
+    value: 12.0
+    distribution: {type: triangular, low: 8.0, mode: 12.0, high: 20.0}
+    unit: min after on-blocks
+    source: "Estimate: first outbound baggage cart at stand"
+    confidence: engineering_estimate
+    group: cargo
+    description: "Earliest start of outbound bag loading"
+  uld_min_per_container:
+    value: 1.5
+    distribution: {type: fixed}
+    unit: min/container
+    source: "AC §5-2-0 para 2.B: 'Unloading = 1.5 min/container; Loading = 1.5 min/container'"
+    confidence: sourced
+    group: cargo
+    description: "Containerised hold rate (validation scenario only)"
+  uld_containers_per_hold:
+    value: 5
+    distribution: {type: fixed}
+    unit: containers
+    source: "AC §5-2-0 para 2.B: 'FWD: 5 containers, AFT: 5 containers'"
+    confidence: sourced
+    group: cargo
+    description: "Containers per hold (validation scenario only)"
+
+  # ---------------------------------------------------------------- dispatch / paperwork
+  loadsheet_min:
+    value: 1.5
+    distribution: {type: triangular, low: 1.0, mode: 1.5, high: 3.0}
+    unit: min
+    source: "Estimate: final load sheet after last bag loaded and final pax figure (not in AC charts)"
+    confidence: engineering_estimate
+    group: dispatch
+    description: "Final load sheet issue + captain acceptance"
+
+  # ---------------------------------------------------------------- disruptions (occurrence + impact)
+  p_late_bowser:
+    value: 0.08
+    distribution: {type: bernoulli, p: 0.08}
+    unit: probability/turn
+    source: "Estimate"
+    confidence: engineering_estimate
+    group: disruption
+    description: "Fuel bowser arrives late"
+  late_bowser_delay_min:
+    value: 8.0
+    distribution: {type: lognormal, mean: 8.0, cv: 0.5}
+    unit: min
+    source: "Estimate"
+    confidence: engineering_estimate
+    group: disruption
+    description: "Lateness of the bowser when late"
+  p_late_catering:
+    value: 0.08
+    distribution: {type: bernoulli, p: 0.08}
+    unit: probability/turn
+    source: "Estimate"
+    confidence: engineering_estimate
+    group: disruption
+    description: "Catering truck arrives late"
+  late_catering_delay_min:
+    value: 7.0
+    distribution: {type: lognormal, mean: 7.0, cv: 0.5}
+    unit: min
+    source: "Estimate"
+    confidence: engineering_estimate
+    group: disruption
+    description: "Lateness of catering when late"
+  p_prm:
+    value: 0.20
+    distribution: {type: bernoulli, p: 0.20}
+    unit: probability/turn
+    source: "Estimate: at least one PRM needing assistance on the turn"
+    confidence: engineering_estimate
+    group: disruption
+    description: "PRM on board (deplanes last, boards first)"
+  prm_deboard_extra_min:
+    value: 4.0
+    distribution: {type: lognormal, mean: 4.0, cv: 0.4}
+    unit: min
+    source: "Estimate (ambulift / assistance after general deplaning)"
+    confidence: engineering_estimate
+    group: disruption
+    description: "Extra deplaning time with a PRM"
+  prm_board_extra_min:
+    value: 3.0
+    distribution: {type: lognormal, mean: 3.0, cv: 0.4}
+    unit: min
+    source: "Estimate (pre-boarding before general boarding)"
+    confidence: engineering_estimate
+    group: disruption
+    description: "Extra boarding time with a PRM"
+  p_no_show_offload:
+    value: 0.04
+    distribution: {type: bernoulli, p: 0.04}
+    unit: probability/turn
+    source: "Estimate"
+    confidence: engineering_estimate
+    group: disruption
+    description: "No-show passenger -> hold bag must be located and offloaded"
+  offload_min:
+    value: 9.0
+    distribution: {type: triangular, low: 5.0, mode: 8.0, high: 15.0}
+    unit: min
+    source: "Estimate"
+    confidence: engineering_estimate
+    group: disruption
+    description: "Time to find and offload a no-show bag (AFT hold)"
+  p_late_loadsheet:
+    value: 0.06
+    distribution: {type: bernoulli, p: 0.06}
+    unit: probability/turn
+    source: "Estimate"
+    confidence: engineering_estimate
+    group: disruption
+    description: "Load sheet delivered late"
+  late_loadsheet_delay_min:
+    value: 4.0
+    distribution: {type: triangular, low: 2.0, mode: 4.0, high: 8.0}
+    unit: min
+    source: "Estimate"
+    confidence: engineering_estimate
+    group: disruption
+    description: "Lateness of the load sheet when late"
+
+  # ---------------------------------------------------------------- station bank (sample schedule)
+  bank_n_turns:
+    value: 12
+    distribution: {type: fixed}
+    unit: turns
+    source: "Sample schedule (labelled synthetic): one busy hour at one station"
+    confidence: engineering_estimate
+    group: bank
+    description: "Arrivals in the bank"
+  bank_window_min:
+    value: 60
+    distribution: {type: fixed}
+    unit: min
+    source: "Sample schedule (labelled synthetic)"
+    confidence: engineering_estimate
+    group: bank
+    description: "Arrival window of the bank"
+  bank_scheduled_ground_time_min:
+    value: 50
+    distribution: {type: fixed}
+    unit: min
+    source: "Sample schedule (labelled synthetic). Set at the uncontended bank-mode P80 TAT (48.3 min, TurnSight MC) rounded up: delays then measure equipment contention"
+    confidence: engineering_estimate
+    group: bank
+    description: "Scheduled ground time per turn in the bank (STD = STA + this)"
+  bank_arrival_jitter_min:
+    value: 0.0
+    distribution: {type: triangular, low: -3.0, mode: 0.0, high: 6.0}
+    unit: min
+    source: "Estimate: actual on-blocks minus scheduled"
+    confidence: engineering_estimate
+    group: bank
+    description: "Arrival punctuality noise in bank replications"
+  stand_spacing_m:
+    value: 60
+    distribution: {type: fixed}
+    unit: m
+    source: "Estimate: adjacent Code C stand centre spacing"
+    confidence: engineering_estimate
+    group: bank
+    description: "Distance between adjacent stands"
+  gse_speed_m_per_min:
+    value: 200
+    distribution: {type: fixed}
+    unit: m/min
+    source: "Estimate: ~12 km/h apron GSE speed incl. service-road routing"
+    confidence: engineering_estimate
+    group: bank
+    description: "GSE driving speed between stands"
+  gse_stand_change_min:
+    value: 1.0
+    distribution: {type: fixed}
+    unit: min
+    source: "Estimate: fixed overhead to leave one stand and enter another (safety line, marshalling)"
+    confidence: engineering_estimate
+    group: bank
+    description: "Fixed overhead per inter-stand move"
+
+  # ---------------------------------------------------------------- business scenario (labelled scenario inputs, NOT IndiGo facts)
+  biz_fleet_size:
+    value: 100
+    distribution: {type: triangular, low: 80, mode: 100, high: 120}
+    unit: aircraft
+    source: "Scenario input"
+    confidence: engineering_estimate
+    group: business
+    description: "Narrow-body fleet in the value scenario"
+  biz_turns_per_day:
+    value: 6
+    distribution: {type: triangular, low: 5, mode: 6, high: 7}
+    unit: turns/aircraft/day
+    source: "Scenario input (high-utilisation short-haul, 5-8 sectors/day)"
+    confidence: engineering_estimate
+    group: business
+    description: "Turns per aircraft per day"
+  biz_sector_block_min:
+    value: 100
+    distribution: {type: triangular, low: 80, mode: 100, high: 130}
+    unit: min
+    source: "Scenario input: average short-haul block time"
+    confidence: engineering_estimate
+    group: business
+    description: "Block minutes for one additional sector"
+  biz_contribution_per_sector_inr:
+    value: 150000
+    distribution: {type: triangular, low: 75000, mode: 150000, high: 250000}
+    unit: INR/sector
+    source: "Scenario input: contribution margin of a marginal sector (illustrative only)"
+    confidence: engineering_estimate
+    group: business
+    description: "Contribution of one additional sector"
+  biz_operating_days:
+    value: 365
+    distribution: {type: fixed}
+    unit: days/year
+    source: "Calendar: daily operation every day of the year"
+    confidence: derived
+    group: business
+    description: "Operating days per year"
+  biz_belt_loader_annual_cost_inr:
+    value: 2500000
+    distribution: {type: triangular, low: 1500000, mode: 2500000, high: 4000000}
+    unit: INR/year
+    source: "Scenario input: annualised lease + driver cost of one belt loader (illustrative)"
+    confidence: engineering_estimate
+    group: business
+    description: "Cost of one extra belt loader per station-year"
+  biz_realisable_share:
+    value: 0.25
+    distribution: {type: triangular, low: 0.10, mode: 0.25, high: 0.50}
+    unit: fraction
+    source: "Estimate: freed ground minutes are scattered across the day; only part can be consolidated into extra flying by schedule design"
+    confidence: engineering_estimate
+    group: business
+    description: "Share of freed turn minutes that can be converted into additional sectors"
+  biz_banks_per_station_day:
+    value: 6
+    distribution: {type: triangular, low: 4, mode: 6, high: 8}
+    unit: banks/day
+    source: "Scenario input: arrival banks per day at a hub station shaped like the 12-turn bank"
+    confidence: engineering_estimate
+    group: business
+    description: "Number of 12-turn arrival banks per station-day"
+  biz_cost_per_delay_min_inr:
+    value: 5000
+    distribution: {type: triangular, low: 2000, mode: 5000, high: 10000}
+    unit: INR/min
+    source: "Illustrative order of magnitude, set below published European full-cost estimates (of the order of EUR 100/min, Univ. of Westminster for EUROCONTROL, 2015) for lower crew and compensation costs; not an IndiGo figure"
+    confidence: engineering_estimate
+    group: business
+    description: "Cost of one minute of departure delay (crew, fuel, passenger care, reactionary), for scale only"

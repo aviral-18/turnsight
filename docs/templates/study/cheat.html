@@ -1,0 +1,32 @@
+<section id="cheat" data-s>
+<h2>Cheat sheet</h2>
+<p>Every value below is rendered from <code>reports/metrics.json</code> or the assumption register.</p>
+<ol class="facts">
+<li>Aircraft: A321neo, {{ A.v("seats_a321neo") }} seats, single class; baseline on a contact stand with door 1L.</li>
+<li>Airbus full-servicing chart reproduced at {{ f(m.validation.airbus_full_servicing.tat_min, 2) }} min vs {{ f(m.validation.airbus_full_servicing.airbus_trt_min, 0) }} min.</li>
+<li>Airbus outstation chart reproduced at {{ f(m.validation.airbus_outstation.tat_min, 2) }} min vs {{ f(m.validation.airbus_outstation.airbus_trt_min, 0) }} min.</li>
+<li>Baseline nominal turn: {{ f(m.validation.baseline_deterministic.tat_min, 2) }} min; critical path {{ " → ".join(m.validation.baseline_deterministic.critical_path) }}.</li>
+<li>Monte Carlo baseline ({{ i(m.mc.settings.mc_runs) }} runs): mean {{ f(m.mc.baseline.mean) }}, P50 {{ f(m.mc.baseline.p50) }}, P95 {{ f(m.mc.baseline.p95) }} min, CI {{ ci(m.mc.baseline.p95_ci95, 2) }}.</li>
+<li>On time within 45 min: {{ pct(m.mc.baseline.p_on_time["45"]) }} of baseline turns; within 50 min: {{ pct(m.mc.baseline.p_on_time["50"]) }}.</li>
+<li>Boarding is critical in {{ pct(m.mc.baseline.criticality.BOARD) }} of runs; the modal critical chain occurs in {{ pct(m.mc.baseline.critical_path_modal.share) }}.</li>
+<li>Top single change: {{ label(top3[0]) }}, P95 −{{ f(comps[top3[0]]["p95_saved"], 2) }} min, CI {{ ci(comps[top3[0]]["p95_saved_ci95"], 2) }}.</li>
+<li>Second and third: {{ label(top3[1]) }} −{{ f(comps[top3[1]]["p95_saved"], 2) }}; {{ label(top3[2]) }} −{{ f(comps[top3[2]]["p95_saved"], 2) }} min at P95.</li>
+<li>Outside-in boarding, the cheapest change: P95 −{{ f(comps["outside_in"]["p95_saved"], 2) }} min, CI {{ ci(comps["outside_in"]["p95_saved_ci95"], 2) }}.</li>
+<li>All four changes combined: P95 −{{ f(comps["all_combined"]["p95_saved"], 1) }} min, to {{ f(m.mc.scenarios.all_combined.p95) }} min.</li>
+<li>Fuelling with passengers on board: −{{ f(comps["fuel_with_pax"]["p95_saved"], 2) }} min; fuel is critical in {{ pct(m.mc.baseline.criticality.FUEL, 1) }} of runs.</li>
+<li>Tornado top input: {{ tor[0]["param"] }}, P95 swing {{ f(tor[0]["swing_p95"], 2) }} min; then {{ tor[1]["param"] }} ({{ f(tor[1]["swing_p95"], 2) }}).</li>
+<li>Sobol top input: {{ m.mc.sobol.indices[0]["param"] }}, ST {{ f(m.mc.sobol.indices[0]["ST"], 2) }}; sum of S1 {{ f(m.mc.sobol.sum_S1, 2) }} ({{ i(m.mc.sobol.evaluations) }} evaluations).</li>
+<li>Engine speed: vectorised {{ i(m.mc.throughput.vectorised_runs_per_s) }} turns/s; SimPy DES {{ i(m.mc.throughput.des_runs_per_s) }} turns/s.</li>
+<li>Boarding headway calibrated to {{ m.boarding.calibrated_headway_s }} s for {{ f(A.v("boarding_rate_airbus"), 0) }} pax/min per door.</li>
+<li>One-door boarding P50: Steffen {{ f(m.boarding.results["steffen|1"]["p50"], 1) }}, random {{ f(m.boarding.results["random|1"]["p50"], 1) }}, back-to-front {{ f(m.boarding.results["back_to_front|1"]["p50"], 1) }} min.</li>
+<li>Two doors cut boarding by {{ f(min(m.boarding.dual_door_reduction_pct.values()), 0) }}–{{ f(max(m.boarding.dual_door_reduction_pct.values()), 0) }}%; literature ranking matched with Spearman {{ f(m.boarding.literature_validation.spearman_rho, 1) }}.</li>
+<li>Single-turn CP-SAT: standard sequence optimal in all {{ len(m.optimizer.rcpsp) }} resource cases.</li>
+<li>Bank: {{ len(bank.schedule) }} turns; pools {{ ", ".join(f"{v} {k.replace('_', ' ')}" for k, v in bank.pools.items()) }}; policy {{ pol }}.</li>
+<li>Optimised dispatch saves {{ f(cmpb.total_delay.saved) }} min a bank ({{ pct(cmpb.total_delay.pct / 100) }}); 15+ min late flights −{{ pct(cmpb.delayed15.pct / 100) }}.</li>
+<li>One more belt loader ({{ bank.pools.belt_loader }} → {{ bank.pools.belt_loader + 1 }}) saves {{ f(sz["belt_loader"][bank.pools.belt_loader]["fcfs_delay"] - sz["belt_loader"][bank.pools.belt_loader + 1]["fcfs_delay"]) }} min a bank under FCFS; breakeven {{ inr(lstep[bank.pools.belt_loader]["breakeven_cost_per_delay_min_inr"]) }} per delay minute.</li>
+<li>Knees: {{ ", ".join(f"{k.replace('_', ' ')} {d['knee_units']}" for k, d in m.optimizer.sizing.items()) }}.</li>
+<li>Copilot eval (mock): {{ m.copilot_eval.mock.passed }}/{{ m.copilot_eval.mock.cases }} passed, {{ m.copilot_eval.mock.unsupported_numbers_in_final_answers }} unsupported numbers; a plumbing test, not model accuracy.</li>
+<li>API: 50k-run Monte Carlo in {{ i(m.api.endpoints.montecarlo_50k_end_to_end.client_ms) }} ms; cached repeat {{ f(m.api.endpoints.montecarlo_cached.client_ms) }} ms (local).</li>
+</ol>
+<p class="lab">Value scenario (not an IndiGo figure): dual-door {{ cr(val.turn_time.dual_door.value_inr_per_year) }} a year; bank dispatch {{ cr(val.bank_dispatch.value_inr_per_station_year) }} a station-year, under the register's inputs.</p>
+</section>

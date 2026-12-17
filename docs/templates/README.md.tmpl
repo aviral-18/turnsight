@@ -1,0 +1,196 @@
+<!-- GENERATED from docs/templates/README.md.tmpl by scripts/render_docs.py. Every result below is read from reports/metrics.json. Edit the template, not this file. -->
+# TurnSight — Aircraft Turnaround Simulator & Optimizer
+
+A simulation, optimisation and decision-support tool for the ground turnaround of an A321neo in a low-cost-carrier
+operation. Task timings come from the Airbus *A321 Aircraft Characteristics — Airport and Maintenance Planning* (AC,
+`Rev Jul 01/26`); everything else is a stated, sourced or flagged assumption.
+
+> Portfolio project. Not affiliated with or endorsed by Airbus or IndiGo. All business-value numbers are **scenario
+> outputs** from labelled assumptions, not airline facts.
+
+![Turn Studio](docs/screenshots/01_turn_studio_light.png)
+
+## What it does
+
+| Layer | What is built | Evidence |
+|---|---|---|
+| **Engineering** | Phase-level task network (travel / set-up / work / teardown) from the AC servicing charts; vectorised NumPy engine and SimPy discrete-event engine on the same network; agent-based boarding model; CP-SAT schedulers for one turn and a 12-turn station bank | Airbus validation: full servicing {{ f(m.validation.airbus_full_servicing.tat_min, 2) }} min vs AC {{ f(m.validation.airbus_full_servicing.airbus_trt_min, 0) }}; outstation {{ f(m.validation.airbus_outstation.tat_min, 2) }} min vs AC {{ f(m.validation.airbus_outstation.airbus_trt_min, 0) }} |
+| **Analytics** | Monte Carlo with common random numbers, paired bootstrap CIs, tornado, Spearman and Sobol sensitivity; GSE pool sizing knee curves | {{ i(m.mc.settings.mc_runs) }}-run baseline, P95 {{ f(m.mc.baseline.p95) }} min (95% CI {{ ci(m.mc.baseline.p95_ci95) }}) |
+| **Digital** | FastAPI service (process-pool Monte Carlo jobs, SSE progress, caching), React + D3 front end (seven views), LangGraph copilot whose answers may only contain numbers from cited tool outputs | {{ i(m.api.endpoints.montecarlo_50k_end_to_end.runs_per_s) }} runs/s end to end through the API; copilot eval {{ m.copilot_eval.mock.passed }}/{{ m.copilot_eval.mock.cases }} on the mock provider (see caveat below) |
+
+## Results
+
+All numbers are generated from `reports/metrics.json` by `scripts/render_docs.py`; `make check-docs` fails if this
+file is stale.
+
+### Validation against the Airbus AC
+
+| Case | Simulated (deterministic) | Airbus AC | Gap |
+|---|---|---|---|
+| Full servicing, Fig 5-2-0-991-007-A01 | {{ f(m.validation.airbus_full_servicing.tat_min, 2) }} min | {{ f(m.validation.airbus_full_servicing.airbus_trt_min, 0) }} min | {{ f(m.validation.airbus_full_servicing.gap_min, 2) }} min |
+| Outstation, Fig 5-3-0-991-004-A01 | {{ f(m.validation.airbus_outstation.tat_min, 2) }} min | {{ f(m.validation.airbus_outstation.airbus_trt_min, 0) }} min | {{ f(m.validation.airbus_outstation.gap_min, 2) }} min |
+
+The critical path of the full-servicing replica matches the AC chart task for task.
+
+### LCC baseline turn (A321neo, single-class, contact stand, one door, back-to-front boarding)
+
+| Metric | Value |
+|---|---|
+| Deterministic (all inputs nominal, no disruptions) | {{ f(m.validation.baseline_deterministic.tat_min, 2) }} min |
+| Monte Carlo mean / P50 / P95 ({{ i(m.mc.baseline.runs) }} runs) | {{ f(m.mc.baseline.mean) }} / {{ f(m.mc.baseline.p50) }} / {{ f(m.mc.baseline.p95) }} min |
+| P95 95% CI | {{ ci(m.mc.baseline.p95_ci95, 2) }} min |
+| Probability of a turn within 45 min | {{ pct(m.mc.baseline.p_on_time["45"]) }} |
+| Most critical task (share of runs on the critical path) | boarding, {{ pct(m.mc.baseline.criticality.BOARD) }} |
+| Largest P95 driver (tornado) | `{{ sorted(m.mc.tornado, key=lambda t: -t["swing_p95"])[0]["param"] }}`, {{ f(sorted(m.mc.tornado, key=lambda t: -t["swing_p95"])[0]["swing_p95"]) }} min swing |
+| Largest variance driver (Sobol total order) | `{{ m.mc.sobol.indices[0]["param"] }}`, ST = {{ f(m.mc.sobol.indices[0]["ST"], 2) }} |
+
+### Single changes vs the baseline (paired, common random numbers)
+
+| Change | Cost class | P95 saved | 95% CI | P50 saved |
+|---|---|---|---|---|
+{{ "\n".join(f"| {m.mc.scenarios[k]['scenario']} | {S['improvements'][k].get('cost_class', '').replace('_', ' ')} | {f(c['p95_saved'], 2)} min | {ci(c['p95_saved_ci95'], 2)} | {f(c['p50_saved'], 2)} min |" for k, c in sorted(m.mc.comparisons.items(), key=lambda kv: -kv[1]['p95_saved'])) }}
+
+Cost classes are qualitative (procedure < stand policy < labour < equipment), not cost estimates.
+
+### Optimisation
+
+| Question | Result |
+|---|---|
+| Single turn: can a better task order beat the standard sequence? | No. CP-SAT proves the standard sequence optimal in all three resource cases ({{ ", ".join(f(r["optimal_tat"]) for r in m.optimizer.rcpsp.values()) }} min, status OPTIMAL). Gains must come from resources and process, not re-sequencing. |
+| 12-turn bank, shared pool ({{ m.optimizer.bank.pools.belt_loader }} belt loaders, {{ m.optimizer.bank.pools.catering_truck }} catering trucks, {{ m.optimizer.bank.pools.fuel_bowser }} bowsers, {{ m.optimizer.bank.pools.cleaning_crew }} cleaning crews): CP-SAT dispatch vs first-come-first-served | Nominal total delay {{ f(m.optimizer.bank.deterministic.fcfs.total_delay) }} → {{ f(m.optimizer.bank.deterministic[m.optimizer.bank.chosen_policy].total_delay) }} min. Under uncertainty ({{ m.optimizer.bank.replications }} replications): saves {{ f(m.optimizer.bank.comparison_vs_fcfs[m.optimizer.bank.chosen_policy].total_delay.saved, 2) }} min per bank (95% CI {{ ci(m.optimizer.bank.comparison_vs_fcfs[m.optimizer.bank.chosen_policy].total_delay.saved_ci95, 2) }}, {{ f(m.optimizer.bank.comparison_vs_fcfs[m.optimizer.bank.chosen_policy].total_delay.pct) }}%); flights 15+ min late per bank {{ f(m.optimizer.bank.comparison_vs_fcfs[m.optimizer.bank.chosen_policy].delayed15.mean_a, 2) }} → {{ f(m.optimizer.bank.comparison_vs_fcfs[m.optimizer.bank.chosen_policy].delayed15.mean_b, 2) }} |
+| How many units does the bank need? (knee: one more unit removes < 10% of the remaining delay) | Belt loaders {{ m.optimizer.sizing.belt_loader.knee_units }} (station has {{ m.optimizer.bank.pools.belt_loader }}), catering trucks {{ m.optimizer.sizing.catering_truck.knee_units }}, bowsers {{ m.optimizer.sizing.fuel_bowser.knee_units }}, cleaning crews {{ m.optimizer.sizing.cleaning_crew.knee_units }} (station has {{ m.optimizer.bank.pools.cleaning_crew }}) |
+| Solver | Deterministic CP-SAT (fixed work budget, reproducible); longest solve {{ f(m.optimizer.solve_time_s.max) }} s |
+
+### Copilot and service
+
+| Metric | Value |
+|---|---|
+| Copilot eval, mock provider | {{ m.copilot_eval.mock.passed }}/{{ m.copilot_eval.mock.cases }} cases; {{ m.copilot_eval.mock.unsupported_numbers_in_final_answers }} unsupported numbers in final answers |
+| Copilot eval, LLM providers | not measured (no API key in the build environment); run `make eval PROVIDER=anthropic` |
+| API: {{ i(m.api.endpoints.montecarlo_50k_end_to_end.runs_per_s) }} runs/s Monte Carlo end to end | 50k runs in {{ i(m.api.endpoints.montecarlo_50k_end_to_end.client_ms) }} ms; repeat request served from cache in {{ f(m.api.endpoints.montecarlo_cached.client_ms) }} ms |
+| Engines | vectorised {{ i(m.mc.throughput.vectorised_runs_per_s) }} turns/s, SimPy DES {{ i(m.mc.throughput.des_runs_per_s) }} turns/s on one core; identical results on the standard sequence |
+
+The mock eval score measures the tool pipeline, guard rails and faithfulness check with a deterministic rule-based
+planner. The questions were written by the same author as the planner, so it is a development-set score, not a
+held-out measure of language understanding.
+
+### Value scenario (labelled)
+
+{{ m.value.label }} With scheduled ground time set at the P95 TAT and {{ pct(m.value.inputs.biz_realisable_share) }} of freed minutes
+convertible into extra flying across a {{ i(m.value.inputs.biz_fleet_size) }}-aircraft fleet, the dual-door change is worth
+{{ cr(m.value.turn_time.dual_door.value_inr_per_year) }} a year
+({{ cr(m.value.turn_time_tornado_top_change.rows[0]["out_low"]) }}–{{ cr(m.value.turn_time_tornado_top_change.rows[0]["out_high"]) }} across the realisable-share range).
+Optimised bank dispatch avoids {{ i(m.value.bank_dispatch.delay_min_avoided_per_station_year) }} delay minutes per station-year.
+See [docs/leadership_memo.md](docs/leadership_memo.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Config
+    A[assumptions.yaml<br/>value, distribution, unit,<br/>source, confidence]
+    P[precedence.yaml<br/>task graph + SOP lanes]
+    S[scenarios.yaml]
+  end
+  subgraph Core[turnsight]
+    N[network.py<br/>phase DAG, vectorised pass]
+    E[engine.py<br/>SimPy DES]
+    B[boarding.py<br/>agent model]
+    MC[montecarlo.py<br/>sensitivity.py]
+    O[optimize/<br/>CP-SAT turn + bank]
+    V[value.py]
+  end
+  subgraph Copilot
+    G[LangGraph<br/>guard → agent ⇄ tools → verify]
+    T[7 typed tools]
+  end
+  R[(reports/metrics.json)]
+  API[FastAPI<br/>process pool, SSE, cache]
+  UI[React + D3<br/>7 views]
+  D[README, memo, study guide<br/>render_docs.py]
+  A & P & S --> N --> E
+  B -->|fitted lognormal| N
+  N --> MC --> R
+  E --> O --> R
+  R --> V --> R
+  T --> N & MC & O
+  G --> T
+  API --> N & MC & O & G
+  UI --> API
+  R --> D
+```
+
+## Assumptions
+
+`config/assumptions.yaml` holds every parameter ({{ len(A.params) }}): value, distribution, unit, source and confidence.
+{{ sum(1 for p in A.params.values() if p.confidence == "sourced") }} are **sourced** (Airbus AC or a cited reference),
+{{ sum(1 for p in A.params.values() if p.confidence == "derived") }} **derived** from sourced values, and
+{{ sum(1 for p in A.params.values() if p.confidence == "engineering_estimate") }} are **engineering estimates**;
+{{ sum(1 for p in A.params.values() if p.confidence == "engineering_estimate" and p.in_sensitivity) }} of those are swept in
+the sensitivity analysis (the other {{ sum(1 for p in A.params.values() if p.confidence == "engineering_estimate" and not p.in_sensitivity) }} are a
+scenario lever and a variant-only seat count). The full register is [docs/assumptions_register.md](docs/assumptions_register.md)
+(generated) and the Assumptions view in the UI. The estimates that matter most, by P95 swing:
+
+| Parameter | Confidence | P95 swing (tornado) |
+|---|---|---|
+{{ "\n".join(f"| `{t['param']}` | {t['confidence'].replace('_', ' ')} | {f(t['swing_p95'])} min |" for t in sorted(m.mc.tornado, key=lambda t: -t["swing_p95"])[:6]) }}
+
+## How to run
+
+Requirements: Python 3.12, Node 20+. On Windows use Git Bash or WSL for `make`, or run the commands in the Makefile by hand.
+
+```bash
+pip install -r requirements.txt
+make test        # pytest
+make all         # sim -> boarding -> mc -> optimize -> value -> eval -> smoke -> docs (regenerates reports/metrics.json)
+make api         # FastAPI on http://127.0.0.1:8000  (docs at /docs)
+make web         # React dev server on http://127.0.0.1:5173 (proxies /api to :8000)
+```
+
+Individual stages: `make sim`, `make boarding`, `make mc`, `make optimize`, `make value`, `make eval`, `make smoke`,
+`make docs`, `make check-docs`, `make screenshots` (needs `make api` and `make web-preview` running).
+
+**Copilot with a real model.** The copilot uses a deterministic mock unless a provider is configured:
+
+```bash
+export TURNSIGHT_LLM=anthropic   # or openai / gemini / auto
+export ANTHROPIC_API_KEY=...     # or OPENAI_API_KEY / GEMINI_API_KEY
+make eval PROVIDER=anthropic     # writes reports/copilot_eval_anthropic.json and metrics.json
+```
+
+Default models: Anthropic `claude-opus-5-5` (adaptive thinking, server-side refusal fallback), OpenAI `gpt-5`, Gemini
+`gemini-2.5-flash`; override with `TURNSIGHT_MODEL`.
+
+**Docker / deploy.** `docker compose up --build` serves the API on `:8000` and the UI on `:8080`. Render, EC2 and Vercel
+notes are in [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `config/` | assumptions, task graph, scenarios |
+| `turnsight/` | network, engines, boarding, Monte Carlo, sensitivity, optimiser, value, copilot, API |
+| `scripts/` | one script per pipeline stage, smoke test, screenshots, doc renderer |
+| `eval/` | copilot eval set (ground truth computed by the tools) and runner |
+| `tests/` | pytest suite |
+| `web/` | React + Vite + TypeScript front end ([DESIGN.md](DESIGN.md)) |
+| `reports/` | `metrics.json` (single source of reported numbers), figures, bank and boarding outputs |
+| `docs/` | memo, resume bullets, demo script, assumptions register, sources, deploy, screenshots |
+| `study/STUDY_GUIDE.html` | self-contained study guide and interview prep |
+
+## Limitations and simplifications
+
+- **No operational data.** Distributions and disruption rates beyond the AC are engineering estimates; the model is
+  validated against the AC charts (a planning standard), not against real turns. See the validation plan in the memo.
+- Ground staff are modelled as crews bound to their equipment; there is no separate ramp-agent pool.
+- Remote-stand buses are assumed staged on time (one small lag parameter).
+- Late catering or bowser arrival is modelled as extra positioning time of the first job.
+- Cargo is bulk-loaded for the LCC baseline; containerised loading is used only for the Airbus validation cases.
+- In bank and optimiser mode, shared trucks are called once the cabin is empty instead of waiting positioned during
+  deplaning, so a single turn under optimiser rules takes {{ f(m.optimizer.rcpsp.baseline_1_loader_1_truck.sop_tat) }} min
+  instead of {{ f(m.validation.baseline_deterministic.tat_min, 2) }}; comparisons are always like for like.
+- The boarding model ranks strategies like the published experiment (Spearman {{ f(m.boarding.literature_validation.spearman_rho, 1) }}) but overstates the spread between them.
+- Station-bank sizing points are means over replications without confidence intervals; the knee rule is a heuristic.
+- Copilot LLM-provider accuracy is not measured here (no key); only the mock pipeline score is reported.
+
+Sources: [docs/SOURCES.md](docs/SOURCES.md). The Airbus AC PDF is not redistributed in this repository.

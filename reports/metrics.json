@@ -1,0 +1,4802 @@
+{
+  "validation": {
+    "airbus_full_servicing": {
+      "tat_min": 52.467,
+      "airbus_trt_min": 52.0,
+      "gap_min": 0.47,
+      "critical_path": [
+        "PAX_DOOR_1L",
+        "DEBOARD_1L",
+        "CAT_1R",
+        "CAT_4R",
+        "BOARD",
+        "LPS_HEADCOUNT",
+        "DOORS_CLOSED"
+      ]
+    },
+    "airbus_outstation": {
+      "tat_min": 23.178,
+      "airbus_trt_min": 23.0,
+      "gap_min": 0.18,
+      "critical_path": [
+        "PAX_DOOR_1L",
+        "DEBOARD_1L",
+        "CAT_1R",
+        "BOARD",
+        "LPS_HEADCOUNT",
+        "DOORS_CLOSED"
+      ]
+    },
+    "baseline_deterministic": {
+      "tat_min": 43.753,
+      "critical_path": [
+        "PAX_DOOR_1L",
+        "DEBOARD_1L",
+        "CAT_1R",
+        "CAT_4R",
+        "BOARD",
+        "LPS_HEADCOUNT",
+        "DOORS_CLOSED"
+      ],
+      "timeline": [
+        {
+          "task": "CHOCKS_GPU",
+          "start": 0.0,
+          "end": 1.0,
+          "unit": null
+        },
+        {
+          "task": "PAX_DOOR_1L",
+          "start": 0.0,
+          "end": 2.0,
+          "unit": null
+        },
+        {
+          "task": "BAGS_READY",
+          "start": 0.0,
+          "end": 12.0,
+          "unit": null
+        },
+        {
+          "task": "DEBOARD_1L",
+          "start": 2.0,
+          "end": 11.9,
+          "unit": null
+        },
+        {
+          "task": "WATER",
+          "start": 3.0,
+          "end": 7.0,
+          "unit": "water_truck#1"
+        },
+        {
+          "task": "UNLOAD_FWD",
+          "start": 3.0,
+          "end": 7.752,
+          "unit": "belt_loader#1"
+        },
+        {
+          "task": "LAV",
+          "start": 10.2,
+          "end": 15.1,
+          "unit": "lav_truck#1"
+        },
+        {
+          "task": "CAT_1R",
+          "start": 11.9,
+          "end": 14.3,
+          "unit": "catering_truck#1"
+        },
+        {
+          "task": "FUEL",
+          "start": 11.9,
+          "end": 16.9,
+          "unit": "fuel_bowser#1"
+        },
+        {
+          "task": "CLEAN",
+          "start": 11.9,
+          "end": 20.9,
+          "unit": "cleaning_crew#1"
+        },
+        {
+          "task": "UNLOAD_AFT",
+          "start": 12.752,
+          "end": 18.56,
+          "unit": "belt_loader#1"
+        },
+        {
+          "task": "LOAD_AFT",
+          "start": 18.56,
+          "end": 27.272,
+          "unit": "belt_loader#1"
+        },
+        {
+          "task": "CAT_4R",
+          "start": 19.8,
+          "end": 23.4,
+          "unit": "catering_truck#1"
+        },
+        {
+          "task": "BOARD",
+          "start": 23.4,
+          "end": 40.253,
+          "unit": null
+        },
+        {
+          "task": "LOAD_FWD",
+          "start": 32.272,
+          "end": 39.4,
+          "unit": "belt_loader#1"
+        },
+        {
+          "task": "LOADSHEET",
+          "start": 40.253,
+          "end": 41.753,
+          "unit": null
+        },
+        {
+          "task": "LPS_HEADCOUNT",
+          "start": 40.253,
+          "end": 42.253,
+          "unit": null
+        },
+        {
+          "task": "DOORS_CLOSED",
+          "start": 42.253,
+          "end": 43.753,
+          "unit": null
+        }
+      ]
+    }
+  },
+  "boarding": {
+    "calibrated_headway_s": 4.16,
+    "reps_per_strategy": 600,
+    "runtime_s": 23.5,
+    "results": {
+      "random|1": {
+        "mean": 16.443004749124448,
+        "p5": 14.822549641947779,
+        "p25": 15.767828695437036,
+        "p50": 16.436506220120947,
+        "p75": 17.104659170213928,
+        "p95": 18.108941365239914,
+        "rate_pax_per_min": 12.004185402404325,
+        "ci95_mean": 0.07852042117273782
+      },
+      "back_to_front|1": {
+        "mean": 16.91357930057475,
+        "p5": 15.058183601399364,
+        "p25": 15.926602292418416,
+        "p50": 16.84871078285908,
+        "p75": 17.76384960796647,
+        "p95": 19.19153874680466,
+        "rate_pax_per_min": 11.780413613216892,
+        "ci95_mean": 0.10224496956742285
+      },
+      "outside_in|1": {
+        "mean": 15.181992304168183,
+        "p5": 14.012245865336451,
+        "p25": 14.613489843799536,
+        "p50": 15.168777297286056,
+        "p75": 15.702929352322823,
+        "p95": 16.41982290991909,
+        "rate_pax_per_min": 13.015210363039992,
+        "ci95_mean": 0.06025466699637884
+      },
+      "reverse_pyramid|1": {
+        "mean": 14.962897309777302,
+        "p5": 13.770930828010917,
+        "p25": 14.433540207110228,
+        "p50": 14.92226743855257,
+        "p75": 15.515617106197148,
+        "p95": 16.28542818189706,
+        "rate_pax_per_min": 13.226950782741147,
+        "ci95_mean": 0.06025371014119636
+      },
+      "steffen|1": {
+        "mean": 14.531781576875238,
+        "p5": 13.418814962983829,
+        "p25": 14.029488928582547,
+        "p50": 14.533915692045813,
+        "p75": 15.031745394456125,
+        "p95": 15.705377549839225,
+        "rate_pax_per_min": 13.647065192930448,
+        "ci95_mean": 0.0553693412440411
+      },
+      "random|2": {
+        "mean": 9.656678932771182,
+        "p5": 8.564289729554092,
+        "p25": 9.172210635323667,
+        "p50": 9.64397320826169,
+        "p75": 10.090339583076279,
+        "p95": 10.796165789774923,
+        "rate_pax_per_min": 20.631914102027675,
+        "ci95_mean": 0.05635880657927404
+      },
+      "back_to_front|2": {
+        "mean": 10.46529302291251,
+        "p5": 9.085273108899656,
+        "p25": 9.822365403657969,
+        "p50": 10.418685504058985,
+        "p75": 11.081514435724571,
+        "p95": 11.943838175640915,
+        "rate_pax_per_min": 19.010149562658963,
+        "ci95_mean": 0.07122377083972099
+      },
+      "outside_in|2": {
+        "mean": 8.433655931853982,
+        "p5": 7.55393415731168,
+        "p25": 8.036865799076686,
+        "p50": 8.410660041015952,
+        "p75": 8.831515069234772,
+        "p95": 9.290102400154993,
+        "rate_pax_per_min": 23.483767308240814,
+        "ci95_mean": 0.042803884223198446
+      },
+      "reverse_pyramid|2": {
+        "mean": 8.272231571411027,
+        "p5": 7.478290172278978,
+        "p25": 7.8859460031402975,
+        "p50": 8.25256179779253,
+        "p75": 8.63586430997528,
+        "p95": 9.106291477381463,
+        "rate_pax_per_min": 24.016478598515103,
+        "ci95_mean": 0.04046036489925675
+      },
+      "steffen|2": {
+        "mean": 7.948507233525855,
+        "p5": 7.173654296957689,
+        "p25": 7.622968341576616,
+        "p50": 7.941713402869051,
+        "p75": 8.27542735781962,
+        "p95": 8.705951886570444,
+        "rate_pax_per_min": 24.990287364948035,
+        "ci95_mean": 0.03726405116154284
+      }
+    },
+    "ranking_a321neo_1door": [
+      "steffen",
+      "reverse_pyramid",
+      "outside_in",
+      "random",
+      "back_to_front"
+    ],
+    "dual_door_reduction_pct": {
+      "random": 41.3,
+      "back_to_front": 38.1,
+      "outside_in": 44.4,
+      "reverse_pyramid": 44.7,
+      "steffen": 45.3
+    },
+    "literature_validation": {
+      "source": "Steffen & Hotchkiss 2012, J. Air Transport Management 18(1):64-67, Table 1",
+      "per_strategy": {
+        "steffen": {
+          "model_mean_s": 231.34420918408094,
+          "experiment_s": 216,
+          "model_ratio_vs_random": 0.5863189719775973,
+          "experiment_ratio_vs_random": 0.7605633802816901
+        },
+        "outside_in": {
+          "model_mean_s": 301.26224154700805,
+          "experiment_s": 253,
+          "model_ratio_vs_random": 0.7635192961279572,
+          "experiment_ratio_vs_random": 0.8908450704225352
+        },
+        "random": {
+          "model_mean_s": 394.57056694546185,
+          "experiment_s": 284,
+          "model_ratio_vs_random": 1.0,
+          "experiment_ratio_vs_random": 1.0
+        },
+        "back_to_front": {
+          "model_mean_s": 492.136434455408,
+          "experiment_s": 414,
+          "model_ratio_vs_random": 1.2472710224314116,
+          "experiment_ratio_vs_random": 1.4577464788732395
+        }
+      },
+      "model_rank": [
+        "steffen",
+        "outside_in",
+        "random",
+        "back_to_front"
+      ],
+      "experiment_rank": [
+        "steffen",
+        "outside_in",
+        "random",
+        "back_to_front"
+      ],
+      "spearman_rho": 1.0,
+      "setup": "12 rows x 6, 72 pax, pitch 32 in, headway 1.0 s (queued at door)"
+    },
+    "fit_ks_max": 0.05433092310361859
+  },
+  "mc": {
+    "settings": {
+      "mc_runs": 10000,
+      "seed": 2026,
+      "targets_min": [
+        30,
+        35,
+        40,
+        45,
+        50
+      ],
+      "sobol_n": 2048,
+      "bootstrap": 1000,
+      "bank": {
+        "pools": {
+          "belt_loader": 6,
+          "catering_truck": 3,
+          "fuel_bowser": 2,
+          "cleaning_crew": 3
+        },
+        "replications": 300,
+        "seed": 77,
+        "cp_det_time": 20.0,
+        "sizing_det_time": 5.0,
+        "sizing_range": {
+          "belt_loader": [
+            3,
+            9
+          ],
+          "catering_truck": [
+            1,
+            5
+          ],
+          "fuel_bowser": [
+            1,
+            4
+          ],
+          "cleaning_crew": [
+            1,
+            5
+          ]
+        }
+      }
+    },
+    "baseline": {
+      "scenario": "LCC BASELINE \u2014 A321neo 220Y, contact stand, 1 door, zone back-to-front",
+      "scenario_key": "429ab59672001b94",
+      "runs": 10000,
+      "runs_per_s": 186429,
+      "mean": 47.86006061470614,
+      "mean_ci95": [
+        47.77741364077914,
+        47.94270758863315
+      ],
+      "std": 4.21668234321449,
+      "p50": 47.126349001958175,
+      "p80": 51.3662156009978,
+      "p95": 55.6185312788595,
+      "p95_ci95": [
+        55.44134535519279,
+        55.897324486563114
+      ],
+      "min": 38.287752111048256,
+      "max": 69.59838581574817,
+      "p_on_time": {
+        "30": 0.0,
+        "35": 0.0,
+        "40": 0.0039,
+        "45": 0.2774,
+        "50": 0.7216
+      },
+      "criticality": {
+        "DOORS_CLOSED": 1.0,
+        "BOARD": 0.6114,
+        "PAX_DOOR_1L": 0.6085,
+        "DEBOARD_1L": 0.5925,
+        "LOADSHEET": 0.5371,
+        "CAT_1R": 0.5277,
+        "CAT_4R": 0.5277,
+        "LPS_HEADCOUNT": 0.4629,
+        "LOAD_FWD": 0.3886,
+        "LOAD_AFT": 0.3886,
+        "CHOCKS_GPU": 0.3842,
+        "UNLOAD_FWD": 0.3813,
+        "UNLOAD_AFT": 0.3813,
+        "CLEAN": 0.0808,
+        "BAGS_READY": 0.0073,
+        "FUEL": 0.0029,
+        "WATER": 0.0,
+        "LAV": 0.0
+      },
+      "utilisation": {
+        "catering_truck": {
+          "units": 1,
+          "busy_min": 15.594639790251648,
+          "positioned_idle_min": 8.401781669400242,
+          "utilisation": 0.3276078943832295
+        },
+        "belt_loader": {
+          "units": 1,
+          "busy_min": 41.55677067822538,
+          "positioned_idle_min": 0.0,
+          "utilisation": 0.8697329218456292
+        },
+        "fuel_bowser": {
+          "units": 1,
+          "busy_min": 10.92079124014788,
+          "positioned_idle_min": 8.892118735854789,
+          "utilisation": 0.22985497263462604
+        },
+        "cleaning_crew": {
+          "units": 1,
+          "busy_min": 9.485449623107524,
+          "positioned_idle_min": 0.0,
+          "utilisation": 0.19959371346008278
+        },
+        "water_truck": {
+          "units": 1,
+          "busy_min": 7.106828534418272,
+          "positioned_idle_min": 0.0,
+          "utilisation": 0.14959199141285917
+        },
+        "lav_truck": {
+          "units": 1,
+          "busy_min": 8.114451830763864,
+          "positioned_idle_min": 0.0,
+          "utilisation": 0.17076433470006874
+        }
+      },
+      "critical_path_modal": {
+        "tasks": [
+          "PAX_DOOR_1L",
+          "DEBOARD_1L",
+          "CAT_1R",
+          "CAT_4R",
+          "BOARD",
+          "LPS_HEADCOUNT",
+          "DOORS_CLOSED"
+        ],
+        "share": 0.3865
+      }
+    },
+    "baseline_hist": {
+      "edges": [
+        38.0,
+        38.467,
+        38.933,
+        39.4,
+        39.867,
+        40.333,
+        40.8,
+        41.267,
+        41.733,
+        42.2,
+        42.667,
+        43.133,
+        43.6,
+        44.067,
+        44.533,
+        45.0,
+        45.467,
+        45.933,
+        46.4,
+        46.867,
+        47.333,
+        47.8,
+        48.267,
+        48.733,
+        49.2,
+        49.667,
+        50.133,
+        50.6,
+        51.067,
+        51.533,
+        52.0,
+        52.467,
+        52.933,
+        53.4,
+        53.867,
+        54.333,
+        54.8,
+        55.267,
+        55.733,
+        56.2,
+        56.667,
+        57.133,
+        57.6,
+        58.067,
+        58.533,
+        59.0,
+        59.467,
+        59.933,
+        60.4,
+        60.867,
+        61.333,
+        61.8,
+        62.267,
+        62.733,
+        63.2,
+        63.667,
+        64.133,
+        64.6,
+        65.067,
+        65.533,
+        66.0
+      ],
+      "counts": [
+        3,
+        3,
+        5,
+        21,
+        32,
+        56,
+        88,
+        147,
+        181,
+        238,
+        272,
+        340,
+        425,
+        481,
+        482,
+        484,
+        477,
+        518,
+        485,
+        456,
+        390,
+        390,
+        376,
+        362,
+        304,
+        276,
+        281,
+        272,
+        253,
+        235,
+        209,
+        197,
+        162,
+        146,
+        132,
+        117,
+        122,
+        100,
+        81,
+        68,
+        54,
+        46,
+        48,
+        36,
+        25,
+        24,
+        19,
+        15,
+        12,
+        8,
+        8,
+        6,
+        5,
+        1,
+        2,
+        3,
+        2,
+        6,
+        2,
+        11
+      ],
+      "cdf_x": [
+        38.0,
+        38.233,
+        38.467,
+        38.7,
+        38.933,
+        39.167,
+        39.4,
+        39.633,
+        39.867,
+        40.1,
+        40.333,
+        40.567,
+        40.8,
+        41.033,
+        41.267,
+        41.5,
+        41.733,
+        41.967,
+        42.2,
+        42.433,
+        42.667,
+        42.9,
+        43.133,
+        43.367,
+        43.6,
+        43.833,
+        44.067,
+        44.3,
+        44.533,
+        44.767,
+        45.0,
+        45.233,
+        45.467,
+        45.7,
+        45.933,
+        46.167,
+        46.4,
+        46.633,
+        46.867,
+        47.1,
+        47.333,
+        47.567,
+        47.8,
+        48.033,
+        48.267,
+        48.5,
+        48.733,
+        48.967,
+        49.2,
+        49.433,
+        49.667,
+        49.9,
+        50.133,
+        50.367,
+        50.6,
+        50.833,
+        51.067,
+        51.3,
+        51.533,
+        51.767,
+        52.0,
+        52.233,
+        52.467,
+        52.7,
+        52.933,
+        53.167,
+        53.4,
+        53.633,
+        53.867,
+        54.1,
+        54.333,
+        54.567,
+        54.8,
+        55.033,
+        55.267,
+        55.5,
+        55.733,
+        55.967,
+        56.2,
+        56.433,
+        56.667,
+        56.9,
+        57.133,
+        57.367,
+        57.6,
+        57.833,
+        58.067,
+        58.3,
+        58.533,
+        58.767,
+        59.0,
+        59.233,
+        59.467,
+        59.7,
+        59.933,
+        60.167,
+        60.4,
+        60.633,
+        60.867,
+        61.1,
+        61.333,
+        61.567,
+        61.8,
+        62.033,
+        62.267,
+        62.5,
+        62.733,
+        62.967,
+        63.2,
+        63.433,
+        63.667,
+        63.9,
+        64.133,
+        64.367,
+        64.6,
+        64.833,
+        65.067,
+        65.3,
+        65.533,
+        65.767,
+        66.0
+      ],
+      "cdf_y": [
+        0.0,
+        0.0,
+        0.0003,
+        0.0003,
+        0.0006,
+        0.0009,
+        0.0011,
+        0.0022,
+        0.0032,
+        0.0046,
+        0.0064,
+        0.0083,
+        0.012,
+        0.0171,
+        0.0208,
+        0.0278,
+        0.0355,
+        0.0439,
+        0.0536,
+        0.0662,
+        0.0774,
+        0.0913,
+        0.1046,
+        0.1193,
+        0.1386,
+        0.1592,
+        0.1811,
+        0.204,
+        0.2292,
+        0.2527,
+        0.2774,
+        0.3009,
+        0.3258,
+        0.3485,
+        0.3735,
+        0.398,
+        0.4253,
+        0.4506,
+        0.4738,
+        0.4977,
+        0.5194,
+        0.5394,
+        0.5584,
+        0.5789,
+        0.5974,
+        0.616,
+        0.635,
+        0.653,
+        0.6712,
+        0.6862,
+        0.7016,
+        0.7161,
+        0.7292,
+        0.743,
+        0.7573,
+        0.7708,
+        0.7845,
+        0.796,
+        0.8098,
+        0.8222,
+        0.8333,
+        0.843,
+        0.8542,
+        0.8635,
+        0.8739,
+        0.8818,
+        0.8901,
+        0.8979,
+        0.9047,
+        0.9115,
+        0.9179,
+        0.9234,
+        0.9296,
+        0.9367,
+        0.9418,
+        0.9475,
+        0.9518,
+        0.9556,
+        0.9599,
+        0.9626,
+        0.9667,
+        0.9696,
+        0.9721,
+        0.9748,
+        0.9767,
+        0.9794,
+        0.9815,
+        0.9832,
+        0.9851,
+        0.9865,
+        0.9876,
+        0.9887,
+        0.99,
+        0.9911,
+        0.9919,
+        0.9926,
+        0.9934,
+        0.9943,
+        0.9946,
+        0.9952,
+        0.9954,
+        0.9957,
+        0.9962,
+        0.9966,
+        0.9968,
+        0.9972,
+        0.9973,
+        0.9973,
+        0.9974,
+        0.9975,
+        0.9976,
+        0.9977,
+        0.9979,
+        0.9979,
+        0.9981,
+        0.9983,
+        0.9987,
+        0.9988,
+        0.9989,
+        0.9989,
+        0.999
+      ]
+    },
+    "scenarios": {
+      "baseline": {
+        "scenario": "LCC BASELINE \u2014 A321neo 220Y, contact stand, 1 door, zone back-to-front",
+        "scenario_key": "429ab59672001b94",
+        "runs": 10000,
+        "runs_per_s": 186429,
+        "mean": 47.86006061470614,
+        "mean_ci95": [
+          47.77741364077914,
+          47.94270758863315
+        ],
+        "std": 4.21668234321449,
+        "p50": 47.126349001958175,
+        "p80": 51.3662156009978,
+        "p95": 55.6185312788595,
+        "p95_ci95": [
+          55.44134535519279,
+          55.897324486563114
+        ],
+        "min": 38.287752111048256,
+        "max": 69.59838581574817,
+        "p_on_time": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0039,
+          "45": 0.2774,
+          "50": 0.7216
+        },
+        "criticality": {
+          "DOORS_CLOSED": 1.0,
+          "BOARD": 0.6114,
+          "PAX_DOOR_1L": 0.6085,
+          "DEBOARD_1L": 0.5925,
+          "LOADSHEET": 0.5371,
+          "CAT_1R": 0.5277,
+          "CAT_4R": 0.5277,
+          "LPS_HEADCOUNT": 0.4629,
+          "LOAD_FWD": 0.3886,
+          "LOAD_AFT": 0.3886,
+          "CHOCKS_GPU": 0.3842,
+          "UNLOAD_FWD": 0.3813,
+          "UNLOAD_AFT": 0.3813,
+          "CLEAN": 0.0808,
+          "BAGS_READY": 0.0073,
+          "FUEL": 0.0029,
+          "WATER": 0.0,
+          "LAV": 0.0
+        },
+        "utilisation": {
+          "catering_truck": {
+            "units": 1,
+            "busy_min": 15.594639790251648,
+            "positioned_idle_min": 8.401781669400242,
+            "utilisation": 0.3276078943832295
+          },
+          "belt_loader": {
+            "units": 1,
+            "busy_min": 41.55677067822538,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.8697329218456292
+          },
+          "fuel_bowser": {
+            "units": 1,
+            "busy_min": 10.92079124014788,
+            "positioned_idle_min": 8.892118735854789,
+            "utilisation": 0.22985497263462604
+          },
+          "cleaning_crew": {
+            "units": 1,
+            "busy_min": 9.485449623107524,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.19959371346008278
+          },
+          "water_truck": {
+            "units": 1,
+            "busy_min": 7.106828534418272,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.14959199141285917
+          },
+          "lav_truck": {
+            "units": 1,
+            "busy_min": 8.114451830763864,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.17076433470006874
+          }
+        },
+        "critical_path_modal": {
+          "tasks": [
+            "PAX_DOOR_1L",
+            "DEBOARD_1L",
+            "CAT_1R",
+            "CAT_4R",
+            "BOARD",
+            "LPS_HEADCOUNT",
+            "DOORS_CLOSED"
+          ],
+          "share": 0.3865
+        }
+      },
+      "dual_door": {
+        "scenario": "DUAL-DOOR (remote stand, stairs 1L + 4L)",
+        "scenario_key": "1300b3226f1c725e",
+        "runs": 10000,
+        "runs_per_s": 318797,
+        "mean": 44.97788061166532,
+        "mean_ci95": [
+          44.88494543221236,
+          45.07081579111828
+        ],
+        "std": 4.7415907884160555,
+        "p50": 44.47057624357177,
+        "p80": 48.66436942017505,
+        "p95": 53.567196715242126,
+        "p95_ci95": [
+          53.285851734995966,
+          53.88787233778388
+        ],
+        "min": 32.40080094177001,
+        "max": 69.59838581574817,
+        "p_on_time": {
+          "30": 0.0,
+          "35": 0.0031,
+          "40": 0.1325,
+          "45": 0.5484,
+          "50": 0.859
+        },
+        "criticality": {
+          "DOORS_CLOSED": 1.0,
+          "LOADSHEET": 0.9328,
+          "LOAD_FWD": 0.9152,
+          "LOAD_AFT": 0.9152,
+          "CHOCKS_GPU": 0.8838,
+          "UNLOAD_FWD": 0.8813,
+          "UNLOAD_AFT": 0.8813,
+          "BOARD": 0.0848,
+          "PAX_DOOR_1L": 0.0823,
+          "CAT_1R": 0.0735,
+          "CAT_4R": 0.0735,
+          "DEBOARD_1L": 0.0701,
+          "LPS_HEADCOUNT": 0.0672,
+          "BAGS_READY": 0.0339,
+          "CLEAN": 0.0088,
+          "FUEL": 0.0025,
+          "PAX_DOOR_4L": 0.0,
+          "DEBOARD_4L": 0.0,
+          "WATER": 0.0,
+          "LAV": 0.0
+        },
+        "utilisation": {
+          "catering_truck": {
+            "units": 1,
+            "busy_min": 15.594639790251648,
+            "positioned_idle_min": 4.078700002445909,
+            "utilisation": 0.3500732997730827
+          },
+          "belt_loader": {
+            "units": 1,
+            "busy_min": 41.55677067822538,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.9237173694519534
+          },
+          "fuel_bowser": {
+            "units": 1,
+            "busy_min": 10.92079124014788,
+            "positioned_idle_min": 4.5617911826137245,
+            "utilisation": 0.24539334794617415
+          },
+          "cleaning_crew": {
+            "units": 1,
+            "busy_min": 9.485449623107524,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.21317432450736024
+          },
+          "water_truck": {
+            "units": 1,
+            "busy_min": 7.106828534418272,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.1596893998287599
+          },
+          "lav_truck": {
+            "units": 1,
+            "busy_min": 8.114451830763864,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.1822923029222332
+          }
+        },
+        "critical_path_modal": {
+          "tasks": [
+            "CHOCKS_GPU",
+            "UNLOAD_FWD",
+            "UNLOAD_AFT",
+            "LOAD_FWD",
+            "LOAD_AFT",
+            "LOADSHEET",
+            "DOORS_CLOSED"
+          ],
+          "share": 0.8813
+        }
+      },
+      "outside_in": {
+        "scenario": "OUTSIDE-IN BOARDING (WilMA)",
+        "scenario_key": "128bce691b1c6e76",
+        "runs": 10000,
+        "runs_per_s": 306558,
+        "mean": 46.933258247102266,
+        "mean_ci95": [
+          46.849115487729726,
+          47.017401006474806
+        ],
+        "std": 4.2929979271703145,
+        "p50": 46.26077723693629,
+        "p80": 50.49292211126144,
+        "p95": 54.794787045716255,
+        "p95_ci95": [
+          54.55611658199433,
+          55.02287490409909
+        ],
+        "min": 36.992256885693976,
+        "max": 69.59838581574817,
+        "p_on_time": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0176,
+          "45": 0.3779,
+          "50": 0.7728
+        },
+        "criticality": {
+          "DOORS_CLOSED": 1.0,
+          "LOADSHEET": 0.6212,
+          "LOAD_FWD": 0.5042,
+          "LOAD_AFT": 0.5042,
+          "BOARD": 0.4958,
+          "CHOCKS_GPU": 0.4948,
+          "PAX_DOOR_1L": 0.4932,
+          "UNLOAD_FWD": 0.4922,
+          "UNLOAD_AFT": 0.4922,
+          "DEBOARD_1L": 0.4793,
+          "CAT_1R": 0.4287,
+          "CAT_4R": 0.4287,
+          "LPS_HEADCOUNT": 0.3788,
+          "CLEAN": 0.0645,
+          "BAGS_READY": 0.012,
+          "FUEL": 0.0026,
+          "WATER": 0.0,
+          "LAV": 0.0
+        },
+        "utilisation": {
+          "catering_truck": {
+            "units": 1,
+            "busy_min": 15.594639790251648,
+            "positioned_idle_min": 8.401781669400242,
+            "utilisation": 0.33434821245064733
+          },
+          "belt_loader": {
+            "units": 1,
+            "busy_min": 41.55677067822538,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.8863265554468195
+          },
+          "fuel_bowser": {
+            "units": 1,
+            "busy_min": 10.92079124014788,
+            "positioned_idle_min": 8.892118735854789,
+            "utilisation": 0.23454383955908206
+          },
+          "cleaning_crew": {
+            "units": 1,
+            "busy_min": 9.485449623107524,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.20367437352806905
+          },
+          "water_truck": {
+            "units": 1,
+            "busy_min": 7.106828534418272,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.15263620914272
+          },
+          "lav_truck": {
+            "units": 1,
+            "busy_min": 8.114451830763864,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.17423541115765434
+          }
+        },
+        "critical_path_modal": {
+          "tasks": [
+            "CHOCKS_GPU",
+            "UNLOAD_FWD",
+            "UNLOAD_AFT",
+            "LOAD_FWD",
+            "LOAD_AFT",
+            "LOADSHEET",
+            "DOORS_CLOSED"
+          ],
+          "share": 0.4922
+        }
+      },
+      "plus_belt_loader": {
+        "scenario": "+1 BELT LOADER (1 -> 2)",
+        "scenario_key": "918837bad34f5948",
+        "runs": 10000,
+        "runs_per_s": 302963,
+        "mean": 46.220926526695365,
+        "mean_ci95": [
+          46.142685577291566,
+          46.299167476099164
+        ],
+        "std": 3.9918851736633667,
+        "p50": 45.4553633777425,
+        "p80": 49.299103281112764,
+        "p95": 54.074509130047446,
+        "p95_ci95": [
+          53.85923637131101,
+          54.33810214354728
+        ],
+        "min": 36.28739521094205,
+        "max": 65.89718657602997,
+        "p_on_time": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0199,
+          "45": 0.4469,
+          "50": 0.8287
+        },
+        "criticality": {
+          "DOORS_CLOSED": 1.0,
+          "BOARD": 0.9994,
+          "PAX_DOOR_1L": 0.9952,
+          "DEBOARD_1L": 0.9727,
+          "CAT_1R": 0.8588,
+          "CAT_4R": 0.8588,
+          "LPS_HEADCOUNT": 0.7402,
+          "LOADSHEET": 0.2598,
+          "CLEAN": 0.1364,
+          "CHOCKS_GPU": 0.0042,
+          "FUEL": 0.0042,
+          "BAGS_READY": 0.0006,
+          "LOAD_AFT": 0.0006,
+          "WATER": 0.0,
+          "LAV": 0.0,
+          "UNLOAD_FWD": 0.0,
+          "UNLOAD_AFT": 0.0,
+          "LOAD_FWD": 0.0
+        },
+        "utilisation": {
+          "catering_truck": {
+            "units": 1,
+            "busy_min": 15.594639790251648,
+            "positioned_idle_min": 8.401781669400242,
+            "utilisation": 0.3387625786128167
+          },
+          "belt_loader": {
+            "units": 2,
+            "busy_min": 34.395517050930685,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.37439314885051966
+          },
+          "fuel_bowser": {
+            "units": 1,
+            "busy_min": 10.92079124014788,
+            "positioned_idle_min": 8.892118735854789,
+            "utilisation": 0.23785093329663923
+          },
+          "cleaning_crew": {
+            "units": 1,
+            "busy_min": 9.485449623107524,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.20653614690189798
+          },
+          "water_truck": {
+            "units": 1,
+            "busy_min": 7.106828534418272,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.1548537239977687
+          },
+          "lav_truck": {
+            "units": 1,
+            "busy_min": 8.114451830763864,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.17678086648083066
+          }
+        },
+        "critical_path_modal": {
+          "tasks": [
+            "PAX_DOOR_1L",
+            "DEBOARD_1L",
+            "CAT_1R",
+            "CAT_4R",
+            "BOARD",
+            "LPS_HEADCOUNT",
+            "DOORS_CLOSED"
+          ],
+          "share": 0.6197
+        }
+      },
+      "fuel_with_pax": {
+        "scenario": "FUELLING WITH PAX ON BOARD",
+        "scenario_key": "2cc75fb9b4ed4562",
+        "runs": 10000,
+        "runs_per_s": 324491,
+        "mean": 47.848896903626574,
+        "mean_ci95": [
+          47.76631623506189,
+          47.931477572191255
+        ],
+        "std": 4.213299416565383,
+        "p50": 47.11574958152745,
+        "p80": 51.349086097917464,
+        "p95": 55.60338125662504,
+        "p95_ci95": [
+          55.438583580379685,
+          55.88296510254254
+        ],
+        "min": 38.287752111048256,
+        "max": 69.59838581574817,
+        "p_on_time": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0039,
+          "45": 0.2786,
+          "50": 0.7224
+        },
+        "criticality": {
+          "DOORS_CLOSED": 1.0,
+          "PAX_DOOR_1L": 0.6108,
+          "BOARD": 0.6108,
+          "DEBOARD_1L": 0.5948,
+          "LOADSHEET": 0.5377,
+          "CAT_1R": 0.5297,
+          "CAT_4R": 0.5297,
+          "LPS_HEADCOUNT": 0.4623,
+          "LOAD_FWD": 0.3892,
+          "LOAD_AFT": 0.3892,
+          "CHOCKS_GPU": 0.3819,
+          "UNLOAD_FWD": 0.3819,
+          "UNLOAD_AFT": 0.3819,
+          "CLEAN": 0.0811,
+          "BAGS_READY": 0.0073,
+          "FUEL": 0.0,
+          "WATER": 0.0,
+          "LAV": 0.0
+        },
+        "utilisation": {
+          "catering_truck": {
+            "units": 1,
+            "busy_min": 15.594639790251648,
+            "positioned_idle_min": 8.401781669400242,
+            "utilisation": 0.3276805956333644
+          },
+          "belt_loader": {
+            "units": 1,
+            "busy_min": 41.55677067822538,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.8699165185284085
+          },
+          "fuel_bowser": {
+            "units": 1,
+            "busy_min": 12.085217600441105,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.2545185629510477
+          },
+          "cleaning_crew": {
+            "units": 1,
+            "busy_min": 9.485449623107524,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.1996391735709072
+          },
+          "water_truck": {
+            "units": 1,
+            "busy_min": 7.106828534418272,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.1496279585830328
+          },
+          "lav_truck": {
+            "units": 1,
+            "busy_min": 8.114451830763864,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.17080147370236562
+          }
+        },
+        "critical_path_modal": {
+          "tasks": [
+            "PAX_DOOR_1L",
+            "DEBOARD_1L",
+            "CAT_1R",
+            "CAT_4R",
+            "BOARD",
+            "LPS_HEADCOUNT",
+            "DOORS_CLOSED"
+          ],
+          "share": 0.388
+        }
+      },
+      "faster_cleaning": {
+        "scenario": "CLEANING CREW 4 -> 6",
+        "scenario_key": "7678eb6f0daddd28",
+        "runs": 10000,
+        "runs_per_s": 327303,
+        "mean": 47.79438478038723,
+        "mean_ci95": [
+          47.7114302838905,
+          47.877339276883966
+        ],
+        "std": 4.23237227024135,
+        "p50": 47.06719776817643,
+        "p80": 51.31771764613656,
+        "p95": 55.5616448703163,
+        "p95_ci95": [
+          55.39730611846913,
+          55.8544456541463
+        ],
+        "min": 38.27897666222665,
+        "max": 69.59838581574817,
+        "p_on_time": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0046,
+          "45": 0.2842,
+          "50": 0.7243
+        },
+        "criticality": {
+          "DOORS_CLOSED": 1.0,
+          "BOARD": 0.6027,
+          "PAX_DOOR_1L": 0.5997,
+          "CAT_1R": 0.5997,
+          "CAT_4R": 0.5997,
+          "DEBOARD_1L": 0.5833,
+          "LOADSHEET": 0.5433,
+          "LPS_HEADCOUNT": 0.4567,
+          "LOAD_FWD": 0.3973,
+          "LOAD_AFT": 0.3973,
+          "CHOCKS_GPU": 0.3924,
+          "UNLOAD_FWD": 0.3894,
+          "UNLOAD_AFT": 0.3894,
+          "BAGS_READY": 0.0079,
+          "FUEL": 0.003,
+          "CLEAN": 0.0,
+          "WATER": 0.0,
+          "LAV": 0.0
+        },
+        "utilisation": {
+          "catering_truck": {
+            "units": 1,
+            "busy_min": 15.594639790251648,
+            "positioned_idle_min": 8.401781669400242,
+            "utilisation": 0.32804298286685246
+          },
+          "belt_loader": {
+            "units": 1,
+            "busy_min": 41.55677067822538,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.8709107391709487
+          },
+          "fuel_bowser": {
+            "units": 1,
+            "busy_min": 10.92079124014788,
+            "positioned_idle_min": 8.892118735854789,
+            "utilisation": 0.23018919745372646
+          },
+          "cleaning_crew": {
+            "units": 1,
+            "busy_min": 6.6978078647623045,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.14118479190278654
+          },
+          "water_truck": {
+            "units": 1,
+            "busy_min": 7.106828534418272,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.14980846999471192
+          },
+          "lav_truck": {
+            "units": 1,
+            "busy_min": 8.114451830763864,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.17101156255389854
+          }
+        },
+        "critical_path_modal": {
+          "tasks": [
+            "PAX_DOOR_1L",
+            "DEBOARD_1L",
+            "CAT_1R",
+            "CAT_4R",
+            "BOARD",
+            "LPS_HEADCOUNT",
+            "DOORS_CLOSED"
+          ],
+          "share": 0.4417
+        }
+      },
+      "plus_catering_truck": {
+        "scenario": "+1 CATERING TRUCK (1 -> 2)",
+        "scenario_key": "94e3da3d5bb06712",
+        "runs": 10000,
+        "runs_per_s": 315236,
+        "mean": 46.73287815353585,
+        "mean_ci95": [
+          46.6472542852065,
+          46.8185020218652
+        ],
+        "std": 4.3685647106812295,
+        "p50": 46.13878144623855,
+        "p80": 50.28075492447544,
+        "p95": 54.78251735750411,
+        "p95_ci95": [
+          54.55693154618798,
+          55.011312300624525
+        ],
+        "min": 35.38716939853831,
+        "max": 69.59838581574817,
+        "p_on_time": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0278,
+          "45": 0.395,
+          "50": 0.7847
+        },
+        "criticality": {
+          "DOORS_CLOSED": 1.0,
+          "LOADSHEET": 0.6541,
+          "LOAD_FWD": 0.5447,
+          "LOAD_AFT": 0.5447,
+          "CHOCKS_GPU": 0.5355,
+          "UNLOAD_FWD": 0.5308,
+          "UNLOAD_AFT": 0.5308,
+          "BOARD": 0.4553,
+          "PAX_DOOR_1L": 0.4506,
+          "DEBOARD_1L": 0.449,
+          "CLEAN": 0.4481,
+          "LPS_HEADCOUNT": 0.3459,
+          "BAGS_READY": 0.0139,
+          "FUEL": 0.0056,
+          "CAT_4R": 0.0016,
+          "CAT_1R": 0.0,
+          "WATER": 0.0,
+          "LAV": 0.0
+        },
+        "utilisation": {
+          "catering_truck": {
+            "units": 2,
+            "busy_min": 14.18951052494676,
+            "positioned_idle_min": 16.803563338800483,
+            "utilisation": 0.1530276179787707
+          },
+          "belt_loader": {
+            "units": 1,
+            "busy_min": 41.55677067822538,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.8901207324059512
+          },
+          "fuel_bowser": {
+            "units": 1,
+            "busy_min": 10.92079124014788,
+            "positioned_idle_min": 8.892118735854789,
+            "utilisation": 0.235580120198558
+          },
+          "cleaning_crew": {
+            "units": 1,
+            "busy_min": 9.485449623107524,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.20427655022958033
+          },
+          "water_truck": {
+            "units": 1,
+            "busy_min": 7.106828534418272,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.15334905991210537
+          },
+          "lav_truck": {
+            "units": 1,
+            "busy_min": 8.114451830763864,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.1750528298993134
+          }
+        },
+        "critical_path_modal": {
+          "tasks": [
+            "CHOCKS_GPU",
+            "UNLOAD_FWD",
+            "UNLOAD_AFT",
+            "LOAD_FWD",
+            "LOAD_AFT",
+            "LOADSHEET",
+            "DOORS_CLOSED"
+          ],
+          "share": 0.5308
+        }
+      },
+      "dual_door_fuel_pax": {
+        "scenario": "DUAL-DOOR + FUEL WITH PAX",
+        "scenario_key": "d35d639bcf25e1b7",
+        "runs": 10000,
+        "runs_per_s": 321881,
+        "mean": 44.96897789491976,
+        "mean_ci95": [
+          44.8760113358923,
+          45.06194445394722
+        ],
+        "std": 4.743191787115189,
+        "p50": 44.45577177332114,
+        "p80": 48.660031844107046,
+        "p95": 53.567196715242126,
+        "p95_ci95": [
+          53.285851734995966,
+          53.874207840242235
+        ],
+        "min": 32.40080094177001,
+        "max": 69.59838581574817,
+        "p_on_time": {
+          "30": 0.0,
+          "35": 0.0032,
+          "40": 0.1332,
+          "45": 0.5496,
+          "50": 0.8592
+        },
+        "criticality": {
+          "DOORS_CLOSED": 1.0,
+          "LOADSHEET": 0.9345,
+          "LOAD_FWD": 0.9173,
+          "LOAD_AFT": 0.9173,
+          "CHOCKS_GPU": 0.8834,
+          "UNLOAD_FWD": 0.8833,
+          "UNLOAD_AFT": 0.8833,
+          "PAX_DOOR_1L": 0.0826,
+          "BOARD": 0.0826,
+          "CAT_1R": 0.0738,
+          "CAT_4R": 0.0738,
+          "DEBOARD_1L": 0.0704,
+          "LPS_HEADCOUNT": 0.0654,
+          "BAGS_READY": 0.034,
+          "CLEAN": 0.0088,
+          "FUEL": 0.0001,
+          "PAX_DOOR_4L": 0.0,
+          "DEBOARD_4L": 0.0,
+          "WATER": 0.0,
+          "LAV": 0.0
+        },
+        "utilisation": {
+          "catering_truck": {
+            "units": 1,
+            "busy_min": 15.594639790251648,
+            "positioned_idle_min": 4.078700002445909,
+            "utilisation": 0.35014546256748624
+          },
+          "belt_loader": {
+            "units": 1,
+            "busy_min": 41.55677067822538,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.9238895070083701
+          },
+          "fuel_bowser": {
+            "units": 1,
+            "busy_min": 12.085217600441105,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.2717089189272864
+          },
+          "cleaning_crew": {
+            "units": 1,
+            "busy_min": 9.485449623107524,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.21321781844333526
+          },
+          "water_truck": {
+            "units": 1,
+            "busy_min": 7.106828534418272,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.15972503796139736
+          },
+          "lav_truck": {
+            "units": 1,
+            "busy_min": 8.114451830763864,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.18232912072387286
+          }
+        },
+        "critical_path_modal": {
+          "tasks": [
+            "CHOCKS_GPU",
+            "UNLOAD_FWD",
+            "UNLOAD_AFT",
+            "LOAD_FWD",
+            "LOAD_AFT",
+            "LOADSHEET",
+            "DOORS_CLOSED"
+          ],
+          "share": 0.8833
+        }
+      },
+      "all_combined": {
+        "scenario": "ALL FOUR: DUAL-DOOR, FUEL W/ PAX, 2 LOADERS, CREW 6",
+        "scenario_key": "e40d6464e9aa3bd6",
+        "runs": 10000,
+        "runs_per_s": 248303,
+        "mean": 36.76429876708511,
+        "mean_ci95": [
+          36.689836735584116,
+          36.8387607985861
+        ],
+        "std": 3.799083239846513,
+        "p50": 35.77875942655055,
+        "p80": 39.76795390600099,
+        "p95": 44.34136028632412,
+        "p95_ci95": [
+          44.1457863130191,
+          44.54078160080778
+        ],
+        "min": 29.212807459372794,
+        "max": 59.509990700421206,
+        "p_on_time": {
+          "30": 0.0013,
+          "35": 0.3833,
+          "40": 0.8082,
+          "45": 0.9616,
+          "50": 0.9966
+        },
+        "criticality": {
+          "DOORS_CLOSED": 1.0,
+          "PAX_DOOR_1L": 0.9781,
+          "CAT_1R": 0.9781,
+          "CAT_4R": 0.9781,
+          "BOARD": 0.9781,
+          "DEBOARD_1L": 0.9144,
+          "LPS_HEADCOUNT": 0.7257,
+          "LOADSHEET": 0.2733,
+          "LOAD_AFT": 0.0209,
+          "BAGS_READY": 0.0205,
+          "CHOCKS_GPU": 0.0014,
+          "FUEL": 0.001,
+          "UNLOAD_AFT": 0.0004,
+          "PAX_DOOR_4L": 0.0,
+          "DEBOARD_4L": 0.0,
+          "CLEAN": 0.0,
+          "WATER": 0.0,
+          "LAV": 0.0,
+          "UNLOAD_FWD": 0.0,
+          "LOAD_FWD": 0.0
+        },
+        "utilisation": {
+          "catering_truck": {
+            "units": 1,
+            "busy_min": 15.594639790251648,
+            "positioned_idle_min": 4.078700002445909,
+            "utilisation": 0.4256935966124188
+          },
+          "belt_loader": {
+            "units": 2,
+            "busy_min": 34.395517050930685,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.4718436503684326
+          },
+          "fuel_bowser": {
+            "units": 1,
+            "busy_min": 12.085217600441105,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.3319953708578537
+          },
+          "cleaning_crew": {
+            "units": 1,
+            "busy_min": 6.6978078647623045,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.18397120541117737
+          },
+          "water_truck": {
+            "units": 1,
+            "busy_min": 7.106828534418272,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.1952243640105082
+          },
+          "lav_truck": {
+            "units": 1,
+            "busy_min": 8.114451830763864,
+            "positioned_idle_min": 0.0,
+            "utilisation": 0.22289336000947224
+          }
+        },
+        "critical_path_modal": {
+          "tasks": [
+            "PAX_DOOR_1L",
+            "DEBOARD_1L",
+            "CAT_1R",
+            "CAT_4R",
+            "BOARD",
+            "LPS_HEADCOUNT",
+            "DOORS_CLOSED"
+          ],
+          "share": 0.677
+        }
+      }
+    },
+    "comparisons": {
+      "dual_door": {
+        "baseline": "LCC BASELINE \u2014 A321neo 220Y, contact stand, 1 door, zone back-to-front",
+        "scenario": "DUAL-DOOR (remote stand, stairs 1L + 4L)",
+        "mean_saved": 2.8821800030408276,
+        "mean_saved_ci95": [
+          2.816677196073368,
+          2.947682810008287
+        ],
+        "p50_saved": 2.655772758386405,
+        "p50_saved_ci95": [
+          2.556947219604212,
+          2.762542647137999
+        ],
+        "p95_saved": 2.051334563617374,
+        "p95_saved_ci95": [
+          1.8256294996784763,
+          2.3396710334435626
+        ],
+        "share_runs_faster": 0.6114,
+        "p_on_time_baseline": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0039,
+          "45": 0.2774,
+          "50": 0.7216
+        },
+        "p_on_time_scenario": {
+          "30": 0.0,
+          "35": 0.0031,
+          "40": 0.1325,
+          "45": 0.5484,
+          "50": 0.859
+        },
+        "criticality_change": {
+          "BAGS_READY": 0.0266,
+          "BOARD": -0.5266,
+          "CAT_1R": -0.4542,
+          "CAT_4R": -0.4542,
+          "CHOCKS_GPU": 0.4996,
+          "CLEAN": -0.072,
+          "DEBOARD_1L": -0.5224,
+          "LOADSHEET": 0.3957,
+          "LOAD_AFT": 0.5266,
+          "LOAD_FWD": 0.5266,
+          "LPS_HEADCOUNT": -0.3957,
+          "PAX_DOOR_1L": -0.5262,
+          "UNLOAD_AFT": 0.5,
+          "UNLOAD_FWD": 0.5
+        }
+      },
+      "outside_in": {
+        "baseline": "LCC BASELINE \u2014 A321neo 220Y, contact stand, 1 door, zone back-to-front",
+        "scenario": "OUTSIDE-IN BOARDING (WilMA)",
+        "mean_saved": 0.92680236760388,
+        "mean_saved_ci95": [
+          0.9097251862379596,
+          0.9438795489698004
+        ],
+        "p50_saved": 0.8655717650218833,
+        "p50_saved_ci95": [
+          0.8155503013478095,
+          0.9312098683937015
+        ],
+        "p95_saved": 0.8237442331432447,
+        "p95_saved_ci95": [
+          0.7014469341509549,
+          0.9778778747304573
+        ],
+        "share_runs_faster": 0.6114,
+        "p_on_time_baseline": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0039,
+          "45": 0.2774,
+          "50": 0.7216
+        },
+        "p_on_time_scenario": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0176,
+          "45": 0.3779,
+          "50": 0.7728
+        },
+        "criticality_change": {
+          "BOARD": -0.1156,
+          "CAT_1R": -0.099,
+          "CAT_4R": -0.099,
+          "CHOCKS_GPU": 0.1106,
+          "CLEAN": -0.0163,
+          "DEBOARD_1L": -0.1132,
+          "LOADSHEET": 0.0841,
+          "LOAD_AFT": 0.1156,
+          "LOAD_FWD": 0.1156,
+          "LPS_HEADCOUNT": -0.0841,
+          "PAX_DOOR_1L": -0.1153,
+          "UNLOAD_AFT": 0.1109,
+          "UNLOAD_FWD": 0.1109
+        }
+      },
+      "plus_belt_loader": {
+        "baseline": "LCC BASELINE \u2014 A321neo 220Y, contact stand, 1 door, zone back-to-front",
+        "scenario": "+1 BELT LOADER (1 -> 2)",
+        "mean_saved": 1.6391340880107892,
+        "mean_saved_ci95": [
+          1.580118315968965,
+          1.6981498600526135
+        ],
+        "p50_saved": 1.6709856242156746,
+        "p50_saved_ci95": [
+          1.5863433703177041,
+          1.7548219753657777
+        ],
+        "p95_saved": 1.5440221488120542,
+        "p95_saved_ci95": [
+          1.3405206432427212,
+          1.8100999156186364
+        ],
+        "share_runs_faster": 0.3886,
+        "p_on_time_baseline": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0039,
+          "45": 0.2774,
+          "50": 0.7216
+        },
+        "p_on_time_scenario": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0199,
+          "45": 0.4469,
+          "50": 0.8287
+        },
+        "criticality_change": {
+          "BAGS_READY": -0.0067,
+          "BOARD": 0.388,
+          "CAT_1R": 0.3311,
+          "CAT_4R": 0.3311,
+          "CHOCKS_GPU": -0.38,
+          "CLEAN": 0.0556,
+          "DEBOARD_1L": 0.3802,
+          "LOADSHEET": -0.2773,
+          "LOAD_AFT": -0.388,
+          "LOAD_FWD": -0.3886,
+          "LPS_HEADCOUNT": 0.2773,
+          "PAX_DOOR_1L": 0.3867,
+          "UNLOAD_AFT": -0.3813,
+          "UNLOAD_FWD": -0.3813
+        }
+      },
+      "fuel_with_pax": {
+        "baseline": "LCC BASELINE \u2014 A321neo 220Y, contact stand, 1 door, zone back-to-front",
+        "scenario": "FUELLING WITH PAX ON BOARD",
+        "mean_saved": 0.011163711079571835,
+        "mean_saved_ci95": [
+          0.0059944137624092396,
+          0.01633300839673443
+        ],
+        "p50_saved": 0.010599420430722262,
+        "p50_saved_ci95": [
+          0.003286016827355809,
+          0.02606809835608175
+        ],
+        "p95_saved": 0.01515002223445805,
+        "p95_saved_ci95": [
+          0.0,
+          0.0517383636027473
+        ],
+        "share_runs_faster": 0.0029,
+        "p_on_time_baseline": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0039,
+          "45": 0.2774,
+          "50": 0.7216
+        },
+        "p_on_time_scenario": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0039,
+          "45": 0.2786,
+          "50": 0.7224
+        },
+        "criticality_change": {}
+      },
+      "faster_cleaning": {
+        "baseline": "LCC BASELINE \u2014 A321neo 220Y, contact stand, 1 door, zone back-to-front",
+        "scenario": "CLEANING CREW 4 -> 6",
+        "mean_saved": 0.06567583431890976,
+        "mean_saved_ci95": [
+          0.059973375898292644,
+          0.07137829273952688
+        ],
+        "p50_saved": 0.05915123378174769,
+        "p50_saved_ci95": [
+          0.03336734894566362,
+          0.07809168836120202
+        ],
+        "p95_saved": 0.05688640854319971,
+        "p95_saved_ci95": [
+          0.0096178395049769,
+          0.1037698900123507
+        ],
+        "share_runs_faster": 0.0808,
+        "p_on_time_baseline": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0039,
+          "45": 0.2774,
+          "50": 0.7216
+        },
+        "p_on_time_scenario": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0046,
+          "45": 0.2842,
+          "50": 0.7243
+        },
+        "criticality_change": {
+          "BOARD": -0.0087,
+          "CAT_1R": 0.072,
+          "CAT_4R": 0.072,
+          "CHOCKS_GPU": 0.0082,
+          "CLEAN": -0.0808,
+          "DEBOARD_1L": -0.0092,
+          "LOADSHEET": 0.0062,
+          "LOAD_AFT": 0.0087,
+          "LOAD_FWD": 0.0087,
+          "LPS_HEADCOUNT": -0.0062,
+          "PAX_DOOR_1L": -0.0088,
+          "UNLOAD_AFT": 0.0081,
+          "UNLOAD_FWD": 0.0081
+        }
+      },
+      "plus_catering_truck": {
+        "baseline": "LCC BASELINE \u2014 A321neo 220Y, contact stand, 1 door, zone back-to-front",
+        "scenario": "+1 CATERING TRUCK (1 -> 2)",
+        "mean_saved": 1.1271824611702934,
+        "mean_saved_ci95": [
+          1.097341506642142,
+          1.157023415698445
+        ],
+        "p50_saved": 0.9875675557196217,
+        "p50_saved_ci95": [
+          0.9145932236848949,
+          1.063671801293189
+        ],
+        "p95_saved": 0.8360139213553879,
+        "p95_saved_ci95": [
+          0.7023400207064426,
+          1.0189089724039067
+        ],
+        "share_runs_faster": 0.5277,
+        "p_on_time_baseline": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0039,
+          "45": 0.2774,
+          "50": 0.7216
+        },
+        "p_on_time_scenario": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0278,
+          "45": 0.395,
+          "50": 0.7847
+        },
+        "criticality_change": {
+          "BAGS_READY": 0.0066,
+          "BOARD": -0.1561,
+          "CAT_1R": -0.5277,
+          "CAT_4R": -0.5261,
+          "CHOCKS_GPU": 0.1513,
+          "CLEAN": 0.3673,
+          "DEBOARD_1L": -0.1435,
+          "LOADSHEET": 0.117,
+          "LOAD_AFT": 0.1561,
+          "LOAD_FWD": 0.1561,
+          "LPS_HEADCOUNT": -0.117,
+          "PAX_DOOR_1L": -0.1579,
+          "UNLOAD_AFT": 0.1495,
+          "UNLOAD_FWD": 0.1495
+        }
+      },
+      "dual_door_fuel_pax": {
+        "baseline": "LCC BASELINE \u2014 A321neo 220Y, contact stand, 1 door, zone back-to-front",
+        "scenario": "DUAL-DOOR + FUEL WITH PAX",
+        "mean_saved": 2.8910827197863815,
+        "mean_saved_ci95": [
+          2.825300788749874,
+          2.9568646508228893
+        ],
+        "p50_saved": 2.670577228637036,
+        "p50_saved_ci95": [
+          2.565633069817355,
+          2.778120113819225
+        ],
+        "p95_saved": 2.051334563617374,
+        "p95_saved_ci95": [
+          1.826799328472665,
+          2.3396710334435626
+        ],
+        "share_runs_faster": 0.6114,
+        "p_on_time_baseline": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0039,
+          "45": 0.2774,
+          "50": 0.7216
+        },
+        "p_on_time_scenario": {
+          "30": 0.0,
+          "35": 0.0032,
+          "40": 0.1332,
+          "45": 0.5496,
+          "50": 0.8592
+        },
+        "criticality_change": {
+          "BAGS_READY": 0.0267,
+          "BOARD": -0.5288,
+          "CAT_1R": -0.4539,
+          "CAT_4R": -0.4539,
+          "CHOCKS_GPU": 0.4992,
+          "CLEAN": -0.072,
+          "DEBOARD_1L": -0.5221,
+          "LOADSHEET": 0.3974,
+          "LOAD_AFT": 0.5287,
+          "LOAD_FWD": 0.5287,
+          "LPS_HEADCOUNT": -0.3975,
+          "PAX_DOOR_1L": -0.5259,
+          "UNLOAD_AFT": 0.502,
+          "UNLOAD_FWD": 0.502
+        }
+      },
+      "all_combined": {
+        "baseline": "LCC BASELINE \u2014 A321neo 220Y, contact stand, 1 door, zone back-to-front",
+        "scenario": "ALL FOUR: DUAL-DOOR, FUEL W/ PAX, 2 LOADERS, CREW 6",
+        "mean_saved": 11.095761847621036,
+        "mean_saved_ci95": [
+          11.031421550126948,
+          11.160102145115124
+        ],
+        "p50_saved": 11.347589575407625,
+        "p50_saved_ci95": [
+          11.246662558826397,
+          11.44633882284645
+        ],
+        "p95_saved": 11.277170992535382,
+        "p95_saved_ci95": [
+          11.05521121017005,
+          11.547615459568153
+        ],
+        "share_runs_faster": 1.0,
+        "p_on_time_baseline": {
+          "30": 0.0,
+          "35": 0.0,
+          "40": 0.0039,
+          "45": 0.2774,
+          "50": 0.7216
+        },
+        "p_on_time_scenario": {
+          "30": 0.0013,
+          "35": 0.3833,
+          "40": 0.8082,
+          "45": 0.9616,
+          "50": 0.9966
+        },
+        "criticality_change": {
+          "BAGS_READY": 0.0132,
+          "BOARD": 0.3667,
+          "CAT_1R": 0.4504,
+          "CAT_4R": 0.4504,
+          "CHOCKS_GPU": -0.3828,
+          "CLEAN": -0.0808,
+          "DEBOARD_1L": 0.3219,
+          "LOADSHEET": -0.2638,
+          "LOAD_AFT": -0.3677,
+          "LOAD_FWD": -0.3886,
+          "LPS_HEADCOUNT": 0.2628,
+          "PAX_DOOR_1L": 0.3696,
+          "UNLOAD_AFT": -0.3809,
+          "UNLOAD_FWD": -0.3813
+        }
+      }
+    },
+    "top3_single_changes_by_p95": [
+      "dual_door",
+      "plus_belt_loader",
+      "plus_catering_truck"
+    ],
+    "convergence": [
+      {
+        "n": 100,
+        "mean": 48.1900831064416,
+        "mean_ci_halfwidth": 0.8585424945837882,
+        "p95": 56.61201992107878,
+        "p95_ci_width": 4.405795010103084
+      },
+      {
+        "n": 200,
+        "mean": 48.04374738889287,
+        "mean_ci_halfwidth": 0.5776806139637312,
+        "p95": 55.87847388573615,
+        "p95_ci_width": 3.691287264222609
+      },
+      {
+        "n": 500,
+        "mean": 47.46273715129358,
+        "mean_ci_halfwidth": 0.35625824183194366,
+        "p95": 55.50996516049977,
+        "p95_ci_width": 2.2692654229381546
+      },
+      {
+        "n": 1000,
+        "mean": 47.54850436983921,
+        "mean_ci_halfwidth": 0.2569860179146132,
+        "p95": 55.199391460837745,
+        "p95_ci_width": 1.7200365517484215
+      },
+      {
+        "n": 2000,
+        "mean": 47.69579873002601,
+        "mean_ci_halfwidth": 0.18299043049485803,
+        "p95": 55.21643640270814,
+        "p95_ci_width": 1.0710315772897943
+      },
+      {
+        "n": 5000,
+        "mean": 47.774774995544156,
+        "mean_ci_halfwidth": 0.11694542034396838,
+        "p95": 55.48565678576695,
+        "p95_ci_width": 0.5980089295804234
+      },
+      {
+        "n": 10000,
+        "mean": 47.79445427856248,
+        "mean_ci_halfwidth": 0.082201172932085,
+        "p95": 55.467369553275084,
+        "p95_ci_width": 0.45539304957700466
+      },
+      {
+        "n": 20000,
+        "mean": 47.8128754326334,
+        "mean_ci_halfwidth": 0.05819817645492516,
+        "p95": 55.58756391853554,
+        "p95_ci_width": 0.3626323829251916
+      }
+    ],
+    "validation": {
+      "airbus_full_servicing": {
+        "airbus_trt": 52.0,
+        "deterministic": 52.46666666666666,
+        "mc_median": 53.89650407109162,
+        "mc_p95": 59.550115761670625,
+        "gap_deterministic": 0.46666666666666146,
+        "gap_median": 1.89650407109162
+      },
+      "airbus_outstation": {
+        "airbus_trt": 23.0,
+        "deterministic": 23.177777777777777,
+        "mc_median": 23.858514423113235,
+        "mc_p95": 25.78605331742936,
+        "gap_deterministic": 0.17777777777777715,
+        "gap_median": 0.8585144231132347
+      },
+      "lcc_baseline": {
+        "deterministic": 43.75304476572434,
+        "mc_median": 47.126349001958175,
+        "mc_mean": 47.86006061470614,
+        "median_minus_deterministic": 3.3733042362338352
+      }
+    },
+    "throughput": {
+      "vectorised_runs_per_s": 373417,
+      "des_runs_per_s": 1214
+    },
+    "tornado": [
+      {
+        "param": "load_factor",
+        "low_value": 0.8,
+        "high_value": 1.0,
+        "confidence": "engineering_estimate",
+        "mean_low": 44.81071108058412,
+        "mean_high": 51.05384422158811,
+        "p95_low": 52.02299235646148,
+        "p95_high": 58.71127106200594,
+        "swing_mean": 6.243133141003987,
+        "swing_p95": 6.688278705544462,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "bags_per_pax",
+        "low_value": 0.6,
+        "high_value": 1.0,
+        "confidence": "engineering_estimate",
+        "mean_low": 46.37839971405557,
+        "mean_high": 51.97154452948308,
+        "p95_low": 54.098457708802194,
+        "p95_high": 60.15037898262201,
+        "swing_mean": 5.5931448154275145,
+        "swing_p95": 6.051921273819815,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "bulk_load_rate",
+        "low_value": 7.737518998270059,
+        "high_value": 12.63964728542972,
+        "confidence": "sourced",
+        "mean_low": 50.193620855247325,
+        "mean_high": 46.6716391953594,
+        "p95_low": 57.87829911144507,
+        "p95_high": 54.34361956150736,
+        "swing_mean": 3.5219816598879277,
+        "swing_p95": 3.5346795499377066,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "deboard_rate_pbb",
+        "low_value": 15.475037996540113,
+        "high_value": 25.279294570859435,
+        "confidence": "sourced",
+        "mean_low": 49.64355237031191,
+        "mean_high": 46.66208382249145,
+        "p95_low": 57.2377192325825,
+        "p95_high": 54.39954974733116,
+        "swing_mean": 2.9814685478204623,
+        "swing_p95": 2.838169485251342,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "bulk_unload_rate",
+        "low_value": 11.606278497405086,
+        "high_value": 18.959470928144576,
+        "confidence": "sourced",
+        "mean_low": 49.25013910037563,
+        "mean_high": 47.0167361215555,
+        "p95_low": 57.107660254342704,
+        "p95_high": 54.683420414689984,
+        "swing_mean": 2.2334029788201235,
+        "swing_p95": 2.4242398396527207,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "trolley_exchange_min_per_fste",
+        "low_value": 0.8495332317063906,
+        "high_value": 1.6298542928499882,
+        "confidence": "sourced",
+        "mean_low": 47.090432141468206,
+        "mean_high": 49.24677806319268,
+        "p95_low": 54.87364299768522,
+        "p95_high": 56.905973354516284,
+        "swing_mean": 2.1563459217244727,
+        "swing_p95": 2.0323303568310678,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "p_prm",
+        "low_value": 0.0,
+        "high_value": 0.4,
+        "confidence": "engineering_estimate",
+        "mean_low": 46.78171065165964,
+        "mean_high": 48.87015117871602,
+        "p95_low": 53.75026142803406,
+        "p95_high": 56.653985511080755,
+        "swing_mean": 2.0884405270563846,
+        "swing_p95": 2.903724083046697,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "loader_reposition_min",
+        "low_value": 1.0,
+        "high_value": 3.0,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.31691225605915,
+        "mean_high": 48.97616014834301,
+        "p95_low": 55.020043772657424,
+        "p95_high": 56.95605736837535,
+        "swing_mean": 1.6592478922838652,
+        "swing_p95": 1.9360135957179239,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "loadsheet_min",
+        "low_value": 1.0,
+        "high_value": 3.0,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.5110102190095,
+        "mean_high": 48.74062266683242,
+        "p95_low": 55.209689905392324,
+        "p95_high": 56.50597169233212,
+        "swing_mean": 1.2296124478229231,
+        "swing_p95": 1.2962817869397938,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "fste_4r_lcc",
+        "low_value": 2.25,
+        "high_value": 3.75,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.452387989227404,
+        "mean_high": 48.43854320554738,
+        "p95_low": 55.18982240925788,
+        "p95_high": 56.31427683867111,
+        "swing_mean": 0.9861552163199789,
+        "swing_p95": 1.124454429413234,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "prm_deboard_extra_min",
+        "low_value": 1.9706095155408503,
+        "high_value": 6.999409745816753,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.504296833871614,
+        "mean_high": 48.48237208255846,
+        "p95_low": 54.42994735181905,
+        "p95_high": 57.20672615275683,
+        "swing_mean": 0.9780752486868494,
+        "swing_p95": 2.7767788009377767,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "cleaning_workload_person_min",
+        "low_value": 26.0,
+        "high_value": 52.0,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.83642147683743,
+        "mean_high": 48.81361110196174,
+        "p95_low": 55.635429259813854,
+        "p95_high": 56.51344960405916,
+        "swing_mean": 0.9771896251243106,
+        "swing_p95": 0.8780203442453072,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "lps_headcount_min",
+        "low_value": 1.5,
+        "high_value": 3.5,
+        "confidence": "sourced",
+        "mean_low": 47.59520636370606,
+        "mean_high": 48.56723857757206,
+        "p95_low": 55.312955960668994,
+        "p95_high": 56.27062948947215,
+        "swing_mean": 0.9720322138660009,
+        "swing_p95": 0.9576735288031557,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "prm_board_extra_min",
+        "low_value": 1.4779571366556379,
+        "high_value": 5.249557309362565,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.61384861312433,
+        "mean_high": 48.34662455651194,
+        "p95_low": 54.876285101270085,
+        "p95_high": 57.1676663929515,
+        "swing_mean": 0.7327759433876082,
+        "swing_p95": 2.291381291681418,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "fste_1r_lcc",
+        "low_value": 1.5,
+        "high_value": 2.5,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.587721583948316,
+        "mean_high": 48.248586265159,
+        "p95_low": 55.281412716732234,
+        "p95_high": 56.11644912617005,
+        "swing_mean": 0.6608646812106826,
+        "swing_p95": 0.8350364094378193,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "p_no_show_offload",
+        "low_value": 0.0,
+        "high_value": 0.08,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.597510850734515,
+        "mean_high": 48.10932429074635,
+        "p95_low": 54.89597349046883,
+        "p95_high": 56.20558434307151,
+        "swing_mean": 0.511813440011835,
+        "swing_p95": 1.309610852602674,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "p_late_loadsheet",
+        "low_value": 0.0,
+        "high_value": 0.12,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.63235455178986,
+        "mean_high": 48.13399176784567,
+        "p95_low": 55.02338433333762,
+        "p95_high": 56.048807270280136,
+        "swing_mean": 0.501637216055812,
+        "swing_p95": 1.025422936942519,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "offload_min",
+        "low_value": 5.0,
+        "high_value": 15.0,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.72761850245534,
+        "mean_high": 48.130687195113424,
+        "p95_low": 55.09019728238071,
+        "p95_high": 57.106866391708095,
+        "swing_mean": 0.4030686926580813,
+        "swing_p95": 2.0166691093273883,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "late_loadsheet_delay_min",
+        "low_value": 2.0,
+        "high_value": 8.0,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.73648754302904,
+        "mean_high": 48.09948754302904,
+        "p95_low": 55.208939471729096,
+        "p95_high": 56.49890288576508,
+        "swing_mean": 0.36299999999999955,
+        "swing_p95": 1.2899634140359808,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "outbound_bags_ready_min",
+        "low_value": 8.0,
+        "high_value": 20.0,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.88889791091377,
+        "mean_high": 48.24513215695838,
+        "p95_low": 55.66967383041095,
+        "p95_high": 55.775663646446446,
+        "swing_mean": 0.3562342460446075,
+        "swing_p95": 0.10598981603549618,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "late_catering_delay_min",
+        "low_value": 2.8785079222822003,
+        "high_value": 13.61816644538557,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.833237375720536,
+        "mean_high": 48.11818321573129,
+        "p95_low": 55.63842356360064,
+        "p95_high": 55.67831132151016,
+        "swing_mean": 0.2849458400107565,
+        "swing_p95": 0.039887757909518484,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "p_late_catering",
+        "low_value": 0.0,
+        "high_value": 0.16,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.833237375720536,
+        "mean_high": 47.92906872881487,
+        "p95_low": 55.63842356360064,
+        "p95_high": 55.670356316424,
+        "swing_mean": 0.09583135309433288,
+        "swing_p95": 0.03193275282335861,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "late_bowser_delay_min",
+        "low_value": 3.289723339751086,
+        "high_value": 15.563618794726361,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.88913310561407,
+        "mean_high": 47.92582586857095,
+        "p95_low": 55.64993007062135,
+        "p95_high": 55.66967383041095,
+        "swing_mean": 0.03669276295688206,
+        "swing_p95": 0.019743759789598414,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "p_late_bowser",
+        "low_value": 0.0,
+        "high_value": 0.16,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.88913310561407,
+        "mean_high": 47.90327022424298,
+        "p95_low": 55.64993007062135,
+        "p95_high": 55.66967383041095,
+        "swing_mean": 0.014137118628909207,
+        "swing_p95": 0.019743759789598414,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "fuel_uplift_l",
+        "low_value": 5000.0,
+        "high_value": 10000.0,
+        "confidence": "engineering_estimate",
+        "mean_low": 47.89229924342705,
+        "mean_high": 47.901920438500525,
+        "p95_low": 55.64993007062135,
+        "p95_high": 55.66967383041095,
+        "swing_mean": 0.009621195073478361,
+        "swing_p95": 0.019743759789598414,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "fuel_flow_lpm",
+        "low_value": 1182.2342831914548,
+        "high_value": 1641.4631913458666,
+        "confidence": "derived",
+        "mean_low": 47.898655089575676,
+        "mean_high": 47.893877976931655,
+        "p95_low": 55.66967383041095,
+        "p95_high": 55.66967383041095,
+        "swing_mean": 0.004777112644021031,
+        "swing_p95": 0.0,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "water_service_min",
+        "low_value": 2.831777439021302,
+        "high_value": 5.432847642833295,
+        "confidence": "derived",
+        "mean_low": 47.895524355079424,
+        "mean_high": 47.895524355079424,
+        "p95_low": 55.66967383041095,
+        "p95_high": 55.66967383041095,
+        "swing_mean": 0.0,
+        "swing_p95": 0.0,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      },
+      {
+        "param": "lav_service_min",
+        "low_value": 3.4689273628010957,
+        "high_value": 6.655238362470787,
+        "confidence": "derived",
+        "mean_low": 47.895524355079424,
+        "mean_high": 47.895524355079424,
+        "p95_low": 55.66967383041095,
+        "p95_high": 55.66967383041095,
+        "swing_mean": 0.0,
+        "swing_p95": 0.0,
+        "base_mean": 47.895524355079424,
+        "base_p95": 55.66967383041095
+      }
+    ],
+    "rank_correlation": [
+      {
+        "param": "p_prm",
+        "spearman": 0.5065973762019205
+      },
+      {
+        "param": "load_factor",
+        "spearman": 0.31258153398581534
+      },
+      {
+        "param": "bags_per_pax",
+        "spearman": 0.2796733274287333
+      },
+      {
+        "param": "p_no_show_offload",
+        "spearman": 0.2590969460048172
+      },
+      {
+        "param": "bulk_load_rate",
+        "spearman": -0.258247700882477
+      },
+      {
+        "param": "deboard_rate_pbb",
+        "spearman": -0.23115202115552022
+      },
+      {
+        "param": "p_late_loadsheet",
+        "spearman": 0.2208837559874211
+      },
+      {
+        "param": "bulk_unload_rate",
+        "spearman": -0.17331156706111567
+      },
+      {
+        "param": "trolley_exchange_min_per_fste",
+        "spearman": 0.15869275274692754
+      },
+      {
+        "param": "loader_reposition_min",
+        "spearman": 0.07556045422760455
+      },
+      {
+        "param": "prm_deboard_extra_min",
+        "spearman": 0.06534362462943626
+      },
+      {
+        "param": "loadsheet_min",
+        "spearman": 0.05280092781600928
+      },
+      {
+        "param": "lps_headcount_min",
+        "spearman": 0.04734933672549337
+      },
+      {
+        "param": "p_late_catering",
+        "spearman": 0.03423566926228904
+      },
+      {
+        "param": "cleaning_workload_person_min",
+        "spearman": 0.025086842302868423
+      },
+      {
+        "param": "lav_service_min",
+        "spearman": 0.021993532179935323
+      },
+      {
+        "param": "prm_board_extra_min",
+        "spearman": 0.018195824137958238
+      },
+      {
+        "param": "late_catering_delay_min",
+        "spearman": 0.013020649174206492
+      },
+      {
+        "param": "offload_min",
+        "spearman": -0.01147550500275505
+      },
+      {
+        "param": "late_loadsheet_delay_min",
+        "spearman": 0.011368628309686282
+      },
+      {
+        "param": "late_bowser_delay_min",
+        "spearman": -0.009531150743311506
+      },
+      {
+        "param": "p_late_bowser",
+        "spearman": -0.007749455009199278
+      },
+      {
+        "param": "fuel_uplift_l",
+        "spearman": -0.007695586600955866
+      },
+      {
+        "param": "fuel_flow_lpm",
+        "spearman": -0.005685047888850479
+      },
+      {
+        "param": "water_service_min",
+        "spearman": 0.003273795596737956
+      },
+      {
+        "param": "outbound_bags_ready_min",
+        "spearman": -0.0002607767906077679
+      }
+    ],
+    "sobol": {
+      "n_base": 2048,
+      "evaluations": 63488,
+      "seconds": 0.17482620000009774,
+      "indices": [
+        {
+          "param": "p_prm",
+          "S1": 0.24163118874713993,
+          "S1_conf": 0.040603618348342085,
+          "ST": 0.33023323140809596,
+          "ST_conf": 0.03229515559264112
+        },
+        {
+          "param": "bags_per_pax",
+          "S1": 0.08656796444857129,
+          "S1_conf": 0.02106027506230994,
+          "ST": 0.15034634948662437,
+          "ST_conf": 0.016874289369970614
+        },
+        {
+          "param": "p_no_show_offload",
+          "S1": 0.11686493697877648,
+          "S1_conf": 0.03146428592876886,
+          "ST": 0.13428175693187888,
+          "ST_conf": 0.024195489524715775
+        },
+        {
+          "param": "bulk_load_rate",
+          "S1": 0.0803536232965933,
+          "S1_conf": 0.027320998003854326,
+          "ST": 0.1302530714106663,
+          "ST_conf": 0.014280673965552807
+        },
+        {
+          "param": "load_factor",
+          "S1": 0.09082476710207363,
+          "S1_conf": 0.016628693379003558,
+          "ST": 0.09209144612413772,
+          "ST_conf": 0.0070835446076241305
+        },
+        {
+          "param": "deboard_rate_pbb",
+          "S1": 0.03869607049645038,
+          "S1_conf": 0.01722740452372756,
+          "ST": 0.07183860543258855,
+          "ST_conf": 0.007455795967122455
+        },
+        {
+          "param": "p_late_loadsheet",
+          "S1": 0.05740369857098594,
+          "S1_conf": 0.019477708079914002,
+          "ST": 0.06765910449752742,
+          "ST_conf": 0.008914880432884817
+        },
+        {
+          "param": "bulk_unload_rate",
+          "S1": 0.026566872180061325,
+          "S1_conf": 0.015971760838979082,
+          "ST": 0.061477948217295124,
+          "ST_conf": 0.006702242300912859
+        },
+        {
+          "param": "trolley_exchange_min_per_fste",
+          "S1": 0.020389069372404263,
+          "S1_conf": 0.011635149728441067,
+          "ST": 0.04232647403170959,
+          "ST_conf": 0.004283299090091627
+        },
+        {
+          "param": "boarding_time_variability",
+          "S1": 0.016733771928790324,
+          "S1_conf": 0.00973448829819571,
+          "ST": 0.02577914782793409,
+          "ST_conf": 0.0028350423925138464
+        },
+        {
+          "param": "prm_deboard_extra_min",
+          "S1": 0.008531391800311853,
+          "S1_conf": 0.009197213536306155,
+          "ST": 0.02545250435233358,
+          "ST_conf": 0.005878590204854389
+        },
+        {
+          "param": "p_late_catering",
+          "S1": -0.0015892763169816852,
+          "S1_conf": 0.007073841913520531,
+          "ST": 0.02120997774436704,
+          "ST_conf": 0.013855145842245599
+        },
+        {
+          "param": "late_catering_delay_min",
+          "S1": 0.002311117327314909,
+          "S1_conf": 0.0073672812378378656,
+          "ST": 0.01896643982647796,
+          "ST_conf": 0.013387161099384665
+        },
+        {
+          "param": "prm_board_extra_min",
+          "S1": -0.009094564240600773,
+          "S1_conf": 0.008028434575009312,
+          "ST": 0.01545548818768208,
+          "ST_conf": 0.003546239033687532
+        },
+        {
+          "param": "loader_reposition_min",
+          "S1": -0.0008610614640079955,
+          "S1_conf": 0.0074608409598351045,
+          "ST": 0.014285235460999168,
+          "ST_conf": 0.001725076801565037
+        },
+        {
+          "param": "offload_min",
+          "S1": 0.005445507406571046,
+          "S1_conf": 0.005982191949959447,
+          "ST": 0.009386956489136537,
+          "ST_conf": 0.003501890557489537
+        },
+        {
+          "param": "fste_4r_lcc",
+          "S1": 0.004388061084972363,
+          "S1_conf": 0.005289315797752225,
+          "ST": 0.008707188678393603,
+          "ST_conf": 0.0009744127022757707
+        },
+        {
+          "param": "p_late_bowser",
+          "S1": 0.0015941050480604909,
+          "S1_conf": 0.003205220710368919,
+          "ST": 0.006685698041674296,
+          "ST_conf": 0.008672060614487708
+        },
+        {
+          "param": "late_loadsheet_delay_min",
+          "S1": 0.0021262724089469603,
+          "S1_conf": 0.003940013706424582,
+          "ST": 0.005178500949047037,
+          "ST_conf": 0.0012635805302466875
+        },
+        {
+          "param": "loadsheet_min",
+          "S1": 0.0033267240901525357,
+          "S1_conf": 0.004044893243389421,
+          "ST": 0.005167274803141064,
+          "ST_conf": 0.0005294498479418336
+        },
+        {
+          "param": "lps_headcount_min",
+          "S1": 0.0032743296464450484,
+          "S1_conf": 0.004114792595656073,
+          "ST": 0.004624883404384574,
+          "ST_conf": 0.0004806628104824178
+        },
+        {
+          "param": "cleaning_workload_person_min",
+          "S1": 0.0017364963678110342,
+          "S1_conf": 0.0038539745341820207,
+          "ST": 0.00423896784683927,
+          "ST_conf": 0.0008382741058525035
+        },
+        {
+          "param": "fste_1r_lcc",
+          "S1": -0.00018931297854682828,
+          "S1_conf": 0.0032731201516163566,
+          "ST": 0.0038014112248502792,
+          "ST_conf": 0.00037484967934761876
+        },
+        {
+          "param": "late_bowser_delay_min",
+          "S1": 9.655064867525627e-05,
+          "S1_conf": 0.001519589860456958,
+          "ST": 0.0010151944208999565,
+          "ST_conf": 0.0009414552993836611
+        },
+        {
+          "param": "outbound_bags_ready_min",
+          "S1": -5.7584438559283395e-05,
+          "S1_conf": 0.0016823190552724466,
+          "ST": 0.0006389426360162494,
+          "ST_conf": 0.0005214268107866825
+        },
+        {
+          "param": "fuel_uplift_l",
+          "S1": -4.880972672441482e-05,
+          "S1_conf": 0.00042170352827878074,
+          "ST": 6.903101886371664e-05,
+          "ST_conf": 5.6958837121892495e-05
+        },
+        {
+          "param": "fuel_flow_lpm",
+          "S1": 0.0001111365265311326,
+          "S1_conf": 0.00030487673840752624,
+          "ST": 5.3175905221679846e-05,
+          "ST_conf": 4.538127529329892e-05
+        },
+        {
+          "param": "water_service_min",
+          "S1": 0.0,
+          "S1_conf": 0.0,
+          "ST": 0.0,
+          "ST_conf": 0.0
+        },
+        {
+          "param": "lav_service_min",
+          "S1": 0.0,
+          "S1_conf": 0.0,
+          "ST": 0.0,
+          "ST_conf": 0.0
+        }
+      ],
+      "sum_S1": 0.7971330463122185
+    },
+    "boarding_param_sensitivity": [
+      {
+        "param": "ab_walk_s_per_row",
+        "low_value": 0.637149923779793,
+        "high_value": 1.2223907196374912,
+        "board_low": 16.552561986367696,
+        "board_high": 17.552110803304018,
+        "board_base": 16.97486307728761,
+        "swing_board_min": 0.999548816936322
+      },
+      {
+        "param": "ab_stow_s_per_bag",
+        "low_value": 3.289723339751086,
+        "high_value": 15.563618794726361,
+        "board_low": 14.47296078730913,
+        "board_high": 26.74880732403549,
+        "board_base": 16.97486307728761,
+        "swing_board_min": 12.275846536726359
+      },
+      {
+        "param": "ab_seat_interference_s",
+        "low_value": 2.9559142733112758,
+        "high_value": 10.499114618725127,
+        "board_low": 15.627065308722086,
+        "board_high": 19.609549388338507,
+        "board_base": 16.97486307728761,
+        "swing_board_min": 3.9824840796164214
+      }
+    ],
+    "runtime_s": 14.6
+  },
+  "optimizer": {
+    "rcpsp": {
+      "baseline_1_loader_1_truck": {
+        "scenario": "LCC BASELINE \u2014 A321neo 220Y, contact stand, 1 door, zone back-to-front",
+        "pools": {
+          "belt_loader": 1,
+          "catering_truck": 1,
+          "fuel_bowser": 1,
+          "cleaning_crew": 1
+        },
+        "status": "OPTIMAL",
+        "solve_s": 0.04002219999983936,
+        "sop_tat": 45.9,
+        "optimal_tat": 45.9,
+        "saved": 0.0,
+        "best_bound": 45.9,
+        "des_check_sop": 45.9,
+        "des_check_opt": 45.9,
+        "sop_plan": {
+          "belt_loader": {
+            "belt_loader#1": [
+              [
+                0,
+                "UNLOAD_FWD"
+              ],
+              [
+                0,
+                "UNLOAD_AFT"
+              ],
+              [
+                0,
+                "LOAD_AFT"
+              ],
+              [
+                0,
+                "LOAD_FWD"
+              ]
+            ]
+          },
+          "catering_truck": {
+            "catering_truck#1": [
+              [
+                0,
+                "CAT_1R"
+              ],
+              [
+                0,
+                "CAT_4R"
+              ]
+            ]
+          },
+          "fuel_bowser": {
+            "fuel_bowser#1": [
+              [
+                0,
+                "FUEL"
+              ]
+            ]
+          },
+          "cleaning_crew": {
+            "cleaning_crew#1": [
+              [
+                0,
+                "CLEAN"
+              ]
+            ]
+          }
+        },
+        "opt_plan": {
+          "belt_loader": {
+            "belt_loader#1": [
+              [
+                0,
+                "UNLOAD_FWD"
+              ],
+              [
+                0,
+                "UNLOAD_AFT"
+              ],
+              [
+                0,
+                "LOAD_AFT"
+              ],
+              [
+                0,
+                "LOAD_FWD"
+              ]
+            ]
+          },
+          "catering_truck": {
+            "catering_truck#1": [
+              [
+                0,
+                "CAT_1R"
+              ],
+              [
+                0,
+                "CAT_4R"
+              ]
+            ]
+          },
+          "fuel_bowser": {
+            "fuel_bowser#1": [
+              [
+                0,
+                "FUEL"
+              ]
+            ]
+          },
+          "cleaning_crew": {
+            "cleaning_crew#1": [
+              [
+                0,
+                "CLEAN"
+              ]
+            ]
+          }
+        }
+      },
+      "2_loaders_1_truck": {
+        "scenario": "2 LOADERS",
+        "pools": {
+          "belt_loader": 2,
+          "catering_truck": 1,
+          "fuel_bowser": 1,
+          "cleaning_crew": 1
+        },
+        "status": "OPTIMAL",
+        "solve_s": 0.024638999999979205,
+        "sop_tat": 45.8,
+        "optimal_tat": 45.8,
+        "saved": 0.0,
+        "best_bound": 45.8,
+        "des_check_sop": 45.75304476572434,
+        "des_check_opt": 45.75304476572434,
+        "sop_plan": {
+          "belt_loader": {
+            "belt_loader#1": [
+              [
+                0,
+                "UNLOAD_FWD"
+              ],
+              [
+                0,
+                "LOAD_FWD"
+              ]
+            ],
+            "belt_loader#2": [
+              [
+                0,
+                "UNLOAD_AFT"
+              ],
+              [
+                0,
+                "LOAD_AFT"
+              ]
+            ]
+          },
+          "catering_truck": {
+            "catering_truck#1": [
+              [
+                0,
+                "CAT_1R"
+              ],
+              [
+                0,
+                "CAT_4R"
+              ]
+            ]
+          },
+          "fuel_bowser": {
+            "fuel_bowser#1": [
+              [
+                0,
+                "FUEL"
+              ]
+            ]
+          },
+          "cleaning_crew": {
+            "cleaning_crew#1": [
+              [
+                0,
+                "CLEAN"
+              ]
+            ]
+          }
+        },
+        "opt_plan": {
+          "belt_loader": {
+            "belt_loader#1": [
+              [
+                0,
+                "UNLOAD_FWD"
+              ],
+              [
+                0,
+                "LOAD_FWD"
+              ]
+            ],
+            "belt_loader#2": [
+              [
+                0,
+                "UNLOAD_AFT"
+              ],
+              [
+                0,
+                "LOAD_AFT"
+              ]
+            ]
+          },
+          "catering_truck": {
+            "catering_truck#1": [
+              [
+                0,
+                "CAT_1R"
+              ],
+              [
+                0,
+                "CAT_4R"
+              ]
+            ]
+          },
+          "fuel_bowser": {
+            "fuel_bowser#1": [
+              [
+                0,
+                "FUEL"
+              ]
+            ]
+          },
+          "cleaning_crew": {
+            "cleaning_crew#1": [
+              [
+                0,
+                "CLEAN"
+              ]
+            ]
+          }
+        }
+      },
+      "1_loader_2_trucks": {
+        "scenario": "2 CATERING TRUCKS",
+        "pools": {
+          "belt_loader": 1,
+          "catering_truck": 2,
+          "fuel_bowser": 1,
+          "cleaning_crew": 1
+        },
+        "status": "OPTIMAL",
+        "solve_s": 0.02311320000012529,
+        "sop_tat": 45.9,
+        "optimal_tat": 45.9,
+        "saved": 0.0,
+        "best_bound": 45.9,
+        "des_check_sop": 45.9,
+        "des_check_opt": 45.9,
+        "sop_plan": {
+          "belt_loader": {
+            "belt_loader#1": [
+              [
+                0,
+                "UNLOAD_FWD"
+              ],
+              [
+                0,
+                "UNLOAD_AFT"
+              ],
+              [
+                0,
+                "LOAD_AFT"
+              ],
+              [
+                0,
+                "LOAD_FWD"
+              ]
+            ]
+          },
+          "catering_truck": {
+            "catering_truck#1": [
+              [
+                0,
+                "CAT_1R"
+              ]
+            ],
+            "catering_truck#2": [
+              [
+                0,
+                "CAT_4R"
+              ]
+            ]
+          },
+          "fuel_bowser": {
+            "fuel_bowser#1": [
+              [
+                0,
+                "FUEL"
+              ]
+            ]
+          },
+          "cleaning_crew": {
+            "cleaning_crew#1": [
+              [
+                0,
+                "CLEAN"
+              ]
+            ]
+          }
+        },
+        "opt_plan": {
+          "belt_loader": {
+            "belt_loader#1": [
+              [
+                0,
+                "UNLOAD_FWD"
+              ],
+              [
+                0,
+                "UNLOAD_AFT"
+              ],
+              [
+                0,
+                "LOAD_AFT"
+              ],
+              [
+                0,
+                "LOAD_FWD"
+              ]
+            ]
+          },
+          "catering_truck": {
+            "catering_truck#1": [
+              [
+                0,
+                "CAT_1R"
+              ]
+            ],
+            "catering_truck#2": [
+              [
+                0,
+                "CAT_4R"
+              ]
+            ]
+          },
+          "fuel_bowser": {
+            "fuel_bowser#1": [
+              [
+                0,
+                "FUEL"
+              ]
+            ]
+          },
+          "cleaning_crew": {
+            "cleaning_crew#1": [
+              [
+                0,
+                "CLEAN"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "bank": {
+      "schedule": [
+        {
+          "flight": "TS101",
+          "sta": 5.0,
+          "std": 55.0,
+          "stand": 11,
+          "pax": 189
+        },
+        {
+          "flight": "TS102",
+          "sta": 15.0,
+          "std": 65.0,
+          "stand": 8,
+          "pax": 194
+        },
+        {
+          "flight": "TS103",
+          "sta": 19.0,
+          "std": 69.0,
+          "stand": 10,
+          "pax": 194
+        },
+        {
+          "flight": "TS104",
+          "sta": 20.0,
+          "std": 70.0,
+          "stand": 9,
+          "pax": 195
+        },
+        {
+          "flight": "TS105",
+          "sta": 22.0,
+          "std": 72.0,
+          "stand": 1,
+          "pax": 187
+        },
+        {
+          "flight": "TS106",
+          "sta": 23.0,
+          "std": 73.0,
+          "stand": 5,
+          "pax": 189
+        },
+        {
+          "flight": "TS107",
+          "sta": 33.0,
+          "std": 83.0,
+          "stand": 4,
+          "pax": 205
+        },
+        {
+          "flight": "TS108",
+          "sta": 36.0,
+          "std": 86.0,
+          "stand": 3,
+          "pax": 185
+        },
+        {
+          "flight": "TS109",
+          "sta": 46.0,
+          "std": 96.0,
+          "stand": 6,
+          "pax": 195
+        },
+        {
+          "flight": "TS110",
+          "sta": 47.0,
+          "std": 97.0,
+          "stand": 12,
+          "pax": 178
+        },
+        {
+          "flight": "TS111",
+          "sta": 47.0,
+          "std": 97.0,
+          "stand": 2,
+          "pax": 197
+        },
+        {
+          "flight": "TS112",
+          "sta": 48.0,
+          "std": 98.0,
+          "stand": 7,
+          "pax": 185
+        }
+      ],
+      "pools": {
+        "belt_loader": 6,
+        "catering_truck": 3,
+        "fuel_bowser": 2,
+        "cleaning_crew": 3
+      },
+      "cp_status": "FEASIBLE",
+      "cp_objective": 71.4,
+      "cp_best_bound": 15.0,
+      "cp_solve_s": 42.995050499999934,
+      "cp_det_time": 20.0,
+      "sizing_det_time": 5.0,
+      "replications": 300,
+      "sizing_reps": 150,
+      "chosen_policy": "plan",
+      "selection_rule": "lowest nominal (deterministic) DES total delay among CP plan, CP-priority, FCFS",
+      "deterministic": {
+        "fcfs": {
+          "total_delay": 84.98019566859041,
+          "delayed": 8
+        },
+        "plan": {
+          "total_delay": 54.652814845905965,
+          "delayed": 3
+        },
+        "priority": {
+          "total_delay": 69.92379343690249,
+          "delayed": 6
+        }
+      },
+      "stochastic": {
+        "fcfs": {
+          "total_delay_mean": 147.0937285634145,
+          "total_delay_p90": 179.27257487343542,
+          "delayed_mean": 9.296666666666667,
+          "delayed15_mean": 4.953333333333333,
+          "per_turn_delay_mean": [
+            0.6364062043975998,
+            1.8806913160634589,
+            4.419461148871753,
+            6.205468181557294,
+            8.001725309880493,
+            8.817692917222752,
+            17.383206042716356,
+            16.485352771515917,
+            19.162628699912318,
+            20.19887366633185,
+            22.270019686440506,
+            21.63220261850421
+          ],
+          "per_turn_p_late": [
+            0.18333333333333332,
+            0.24333333333333335,
+            0.49,
+            0.6333333333333333,
+            0.8833333333333333,
+            0.8633333333333333,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "utilisation": {
+            "catering_truck#1": 0.4714084661445874,
+            "catering_truck#2": 0.45814242037810365,
+            "catering_truck#3": 0.4360430687230126,
+            "belt_loader#1": 0.7126802222561642,
+            "belt_loader#2": 0.7194882604079365,
+            "belt_loader#3": 0.6670368085703493,
+            "belt_loader#4": 0.6726115915757545,
+            "belt_loader#5": 0.6392267491605389,
+            "belt_loader#6": 0.6363066777686752,
+            "fuel_bowser#1": 0.5626992027267715,
+            "fuel_bowser#2": 0.5269184082021601,
+            "cleaning_crew#1": 0.33689136713001183,
+            "cleaning_crew#2": 0.3206632287123197,
+            "cleaning_crew#3": 0.29695529458780434
+          }
+        },
+        "plan": {
+          "total_delay_mean": 136.68454335592511,
+          "total_delay_p90": 177.04893501807203,
+          "delayed_mean": 9.663333333333334,
+          "delayed15_mean": 3.3533333333333335,
+          "per_turn_delay_mean": [
+            0.6364062043975998,
+            0.8337357174859814,
+            4.701074904837268,
+            8.509382028033972,
+            39.66400478318143,
+            3.36788420059568,
+            4.676591269372774,
+            7.7305078069185615,
+            22.059732454356485,
+            28.727679251872598,
+            6.617582815815064,
+            9.159961919057663
+          ],
+          "per_turn_p_late": [
+            0.18333333333333332,
+            0.19333333333333333,
+            0.84,
+            0.99,
+            1.0,
+            0.6933333333333334,
+            0.8333333333333334,
+            0.9833333333333333,
+            1.0,
+            1.0,
+            0.95,
+            0.9966666666666667
+          ],
+          "utilisation": {
+            "catering_truck#1": 0.4631760302194233,
+            "catering_truck#2": 0.5115384416311223,
+            "catering_truck#3": 0.38676631870832145,
+            "belt_loader#1": 0.7082353054872933,
+            "belt_loader#2": 0.7382601061593351,
+            "belt_loader#3": 0.700675539456792,
+            "belt_loader#4": 0.677085176995905,
+            "belt_loader#5": 0.6343918852232308,
+            "belt_loader#6": 0.5771309772257619,
+            "fuel_bowser#1": 0.5461615702130758,
+            "fuel_bowser#2": 0.5401630044689107,
+            "cleaning_crew#1": 0.3172304423711241,
+            "cleaning_crew#2": 0.31729592388049155,
+            "cleaning_crew#3": 0.31722832744912144
+          }
+        },
+        "priority": {
+          "total_delay_mean": 139.17346449868273,
+          "total_delay_p90": 178.19436755111238,
+          "delayed_mean": 9.563333333333333,
+          "delayed15_mean": 3.6466666666666665,
+          "per_turn_delay_mean": [
+            0.6364062043975998,
+            1.4211006448502337,
+            3.3211274467612246,
+            8.778970943777168,
+            36.90465718295719,
+            4.428191047809717,
+            5.591784517439684,
+            7.637846507048553,
+            21.699756809218005,
+            27.605827888724647,
+            11.665649252756603,
+            9.482146052942095
+          ],
+          "per_turn_p_late": [
+            0.18333333333333332,
+            0.22333333333333333,
+            0.49666666666666665,
+            0.9933333333333333,
+            1.0,
+            0.8366666666666667,
+            0.85,
+            0.98,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "utilisation": {
+            "catering_truck#1": 0.4775096857587007,
+            "catering_truck#2": 0.46359298196269305,
+            "catering_truck#3": 0.4391659836497183,
+            "belt_loader#1": 0.7179146416060695,
+            "belt_loader#2": 0.7305122608309742,
+            "belt_loader#3": 0.6722288534868361,
+            "belt_loader#4": 0.6761293885574348,
+            "belt_loader#5": 0.6454187897679573,
+            "belt_loader#6": 0.6481495894649981,
+            "fuel_bowser#1": 0.5693280712538923,
+            "fuel_bowser#2": 0.5322320976969587,
+            "cleaning_crew#1": 0.34070608810918157,
+            "cleaning_crew#2": 0.32473026857358034,
+            "cleaning_crew#3": 0.29930073927186185
+          }
+        }
+      },
+      "comparison_vs_fcfs": {
+        "plan": {
+          "total_delay": {
+            "mean_a": 147.0937285634145,
+            "mean_b": 136.68454335592511,
+            "saved": 10.409185207489381,
+            "saved_ci95": [
+              8.038507294106783,
+              12.77986312087198
+            ],
+            "pct": 7.076566288141791
+          },
+          "delayed": {
+            "mean_a": 9.296666666666667,
+            "mean_b": 9.663333333333334,
+            "saved": -0.36666666666666664,
+            "saved_ci95": [
+              -0.4869218888774739,
+              -0.24641144445585939
+            ],
+            "pct": -3.9440659734671923
+          },
+          "delayed15": {
+            "mean_a": 4.953333333333333,
+            "mean_b": 3.3533333333333335,
+            "saved": 1.6,
+            "saved_ci95": [
+              1.4459666601407903,
+              1.7540333398592098
+            ],
+            "pct": 32.30148048452221
+          }
+        },
+        "priority": {
+          "total_delay": {
+            "mean_a": 147.0937285634145,
+            "mean_b": 139.17346449868273,
+            "saved": 7.920264064731758,
+            "saved_ci95": [
+              6.116574904974934,
+              9.723953224488582
+            ],
+            "pct": 5.384501529796496
+          },
+          "delayed": {
+            "mean_a": 9.296666666666667,
+            "mean_b": 9.563333333333333,
+            "saved": -0.26666666666666666,
+            "saved_ci95": [
+              -0.3565558506834094,
+              -0.17677748264992393
+            ],
+            "pct": -2.868411617067049
+          },
+          "delayed15": {
+            "mean_a": 4.953333333333333,
+            "mean_b": 3.6466666666666665,
+            "saved": 1.3066666666666666,
+            "saved_ci95": [
+              1.1426961014713717,
+              1.4706372318619616
+            ],
+            "pct": 26.379542395693136
+          }
+        }
+      },
+      "cp_plan": {
+        "belt_loader": {
+          "belt_loader#1": [
+            [
+              0,
+              "UNLOAD_FWD"
+            ],
+            [
+              0,
+              "LOAD_AFT"
+            ],
+            [
+              1,
+              "LOAD_FWD"
+            ],
+            [
+              2,
+              "LOAD_AFT"
+            ],
+            [
+              3,
+              "LOAD_AFT"
+            ],
+            [
+              11,
+              "UNLOAD_AFT"
+            ],
+            [
+              11,
+              "LOAD_AFT"
+            ],
+            [
+              9,
+              "UNLOAD_FWD"
+            ]
+          ],
+          "belt_loader#2": [
+            [
+              0,
+              "UNLOAD_AFT"
+            ],
+            [
+              0,
+              "LOAD_FWD"
+            ],
+            [
+              5,
+              "UNLOAD_AFT"
+            ],
+            [
+              5,
+              "LOAD_AFT"
+            ],
+            [
+              6,
+              "UNLOAD_FWD"
+            ],
+            [
+              6,
+              "LOAD_FWD"
+            ],
+            [
+              9,
+              "UNLOAD_AFT"
+            ],
+            [
+              8,
+              "UNLOAD_FWD"
+            ],
+            [
+              8,
+              "LOAD_FWD"
+            ]
+          ],
+          "belt_loader#3": [
+            [
+              1,
+              "UNLOAD_FWD"
+            ],
+            [
+              5,
+              "UNLOAD_FWD"
+            ],
+            [
+              5,
+              "LOAD_FWD"
+            ],
+            [
+              6,
+              "UNLOAD_AFT"
+            ],
+            [
+              6,
+              "LOAD_AFT"
+            ],
+            [
+              7,
+              "LOAD_AFT"
+            ],
+            [
+              11,
+              "LOAD_FWD"
+            ],
+            [
+              9,
+              "LOAD_AFT"
+            ]
+          ],
+          "belt_loader#4": [
+            [
+              1,
+              "UNLOAD_AFT"
+            ],
+            [
+              3,
+              "UNLOAD_FWD"
+            ],
+            [
+              3,
+              "LOAD_FWD"
+            ],
+            [
+              4,
+              "UNLOAD_FWD"
+            ],
+            [
+              4,
+              "LOAD_FWD"
+            ],
+            [
+              10,
+              "UNLOAD_AFT"
+            ],
+            [
+              10,
+              "LOAD_AFT"
+            ],
+            [
+              8,
+              "LOAD_AFT"
+            ]
+          ],
+          "belt_loader#5": [
+            [
+              2,
+              "UNLOAD_FWD"
+            ],
+            [
+              1,
+              "LOAD_AFT"
+            ],
+            [
+              7,
+              "UNLOAD_AFT"
+            ],
+            [
+              11,
+              "UNLOAD_FWD"
+            ],
+            [
+              4,
+              "UNLOAD_AFT"
+            ],
+            [
+              10,
+              "UNLOAD_FWD"
+            ],
+            [
+              10,
+              "LOAD_FWD"
+            ],
+            [
+              9,
+              "LOAD_FWD"
+            ]
+          ],
+          "belt_loader#6": [
+            [
+              2,
+              "UNLOAD_AFT"
+            ],
+            [
+              3,
+              "UNLOAD_AFT"
+            ],
+            [
+              2,
+              "LOAD_FWD"
+            ],
+            [
+              7,
+              "UNLOAD_FWD"
+            ],
+            [
+              7,
+              "LOAD_FWD"
+            ],
+            [
+              8,
+              "UNLOAD_AFT"
+            ],
+            [
+              4,
+              "LOAD_AFT"
+            ]
+          ]
+        },
+        "catering_truck": {
+          "catering_truck#1": [
+            [
+              0,
+              "CAT_1R"
+            ],
+            [
+              1,
+              "CAT_4R"
+            ],
+            [
+              3,
+              "CAT_1R"
+            ],
+            [
+              5,
+              "CAT_4R"
+            ],
+            [
+              7,
+              "CAT_4R"
+            ],
+            [
+              10,
+              "CAT_4R"
+            ],
+            [
+              11,
+              "CAT_4R"
+            ],
+            [
+              8,
+              "CAT_1R"
+            ]
+          ],
+          "catering_truck#2": [
+            [
+              0,
+              "CAT_4R"
+            ],
+            [
+              1,
+              "CAT_1R"
+            ],
+            [
+              3,
+              "CAT_4R"
+            ],
+            [
+              2,
+              "CAT_1R"
+            ],
+            [
+              6,
+              "CAT_4R"
+            ],
+            [
+              7,
+              "CAT_1R"
+            ],
+            [
+              10,
+              "CAT_1R"
+            ],
+            [
+              4,
+              "CAT_4R"
+            ],
+            [
+              9,
+              "CAT_4R"
+            ]
+          ],
+          "catering_truck#3": [
+            [
+              2,
+              "CAT_4R"
+            ],
+            [
+              5,
+              "CAT_1R"
+            ],
+            [
+              6,
+              "CAT_1R"
+            ],
+            [
+              8,
+              "CAT_4R"
+            ],
+            [
+              11,
+              "CAT_1R"
+            ],
+            [
+              4,
+              "CAT_1R"
+            ],
+            [
+              9,
+              "CAT_1R"
+            ]
+          ]
+        },
+        "fuel_bowser": {
+          "fuel_bowser#1": [
+            [
+              0,
+              "FUEL"
+            ],
+            [
+              2,
+              "FUEL"
+            ],
+            [
+              3,
+              "FUEL"
+            ],
+            [
+              7,
+              "FUEL"
+            ],
+            [
+              11,
+              "FUEL"
+            ],
+            [
+              8,
+              "FUEL"
+            ]
+          ],
+          "fuel_bowser#2": [
+            [
+              1,
+              "FUEL"
+            ],
+            [
+              5,
+              "FUEL"
+            ],
+            [
+              6,
+              "FUEL"
+            ],
+            [
+              10,
+              "FUEL"
+            ],
+            [
+              4,
+              "FUEL"
+            ],
+            [
+              9,
+              "FUEL"
+            ]
+          ]
+        },
+        "cleaning_crew": {
+          "cleaning_crew#1": [
+            [
+              0,
+              "CLEAN"
+            ],
+            [
+              2,
+              "CLEAN"
+            ],
+            [
+              4,
+              "CLEAN"
+            ],
+            [
+              9,
+              "CLEAN"
+            ]
+          ],
+          "cleaning_crew#2": [
+            [
+              1,
+              "CLEAN"
+            ],
+            [
+              5,
+              "CLEAN"
+            ],
+            [
+              7,
+              "CLEAN"
+            ],
+            [
+              10,
+              "CLEAN"
+            ]
+          ],
+          "cleaning_crew#3": [
+            [
+              3,
+              "CLEAN"
+            ],
+            [
+              6,
+              "CLEAN"
+            ],
+            [
+              8,
+              "CLEAN"
+            ],
+            [
+              11,
+              "CLEAN"
+            ]
+          ]
+        }
+      }
+    },
+    "sizing": {
+      "belt_loader": {
+        "points": [
+          {
+            "units": 3,
+            "fcfs_delay": 856.0713387068984,
+            "opt_delay": 632.4684218349023,
+            "fcfs_delayed15": 10.486666666666666,
+            "opt_delayed15": 9.46,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 15.539568299999928
+          },
+          {
+            "units": 4,
+            "fcfs_delay": 463.1778995290812,
+            "opt_delay": 469.4892542746657,
+            "fcfs_delayed15": 9.113333333333333,
+            "opt_delayed15": 9.233333333333333,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 15.608742399999983,
+            "marginal_saving_fcfs": 392.8934391778172,
+            "marginal_saving_opt": 162.9791675602366
+          },
+          {
+            "units": 5,
+            "fcfs_delay": 253.14839565981063,
+            "opt_delay": 213.4742500813927,
+            "fcfs_delayed15": 7.4,
+            "opt_delayed15": 6.1466666666666665,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 12.73187639999992,
+            "marginal_saving_fcfs": 210.02950386927054,
+            "marginal_saving_opt": 256.015004193273
+          },
+          {
+            "units": 6,
+            "fcfs_delay": 145.6147996360927,
+            "opt_delay": 145.6147996360927,
+            "fcfs_delayed15": 4.793333333333333,
+            "opt_delayed15": 4.793333333333333,
+            "opt_policy": "fcfs",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 10.915182100000038,
+            "marginal_saving_fcfs": 107.53359602371793,
+            "marginal_saving_opt": 67.85945044530001
+          },
+          {
+            "units": 7,
+            "fcfs_delay": 117.19615506141032,
+            "opt_delay": 125.6728560532496,
+            "fcfs_delayed15": 3.12,
+            "opt_delayed15": 3.1666666666666665,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 10.043844000000036,
+            "marginal_saving_fcfs": 28.418644574682375,
+            "marginal_saving_opt": 19.941943582843095
+          },
+          {
+            "units": 8,
+            "fcfs_delay": 113.72632055940555,
+            "opt_delay": 120.15326814425379,
+            "fcfs_delayed15": 3.066666666666667,
+            "opt_delayed15": 3.28,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 10.090644300000122,
+            "marginal_saving_fcfs": 3.4698345020047725,
+            "marginal_saving_opt": 5.519587908995817
+          },
+          {
+            "units": 9,
+            "fcfs_delay": 113.54971591834479,
+            "opt_delay": 121.39179629361301,
+            "fcfs_delayed15": 3.06,
+            "opt_delayed15": 3.3266666666666667,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 11.80418110000005,
+            "marginal_saving_fcfs": 0.1766046410607629,
+            "marginal_saving_opt": -1.238528149359226
+          }
+        ],
+        "knee_units": 7
+      },
+      "catering_truck": {
+        "points": [
+          {
+            "units": 1,
+            "fcfs_delay": 858.8049153499989,
+            "opt_delay": 838.2123076944323,
+            "fcfs_delayed15": 9.793333333333333,
+            "opt_delayed15": 10.013333333333334,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 18.513483599999972
+          },
+          {
+            "units": 2,
+            "fcfs_delay": 264.9337586966834,
+            "opt_delay": 242.9757783267912,
+            "fcfs_delayed15": 7.54,
+            "opt_delayed15": 7.3133333333333335,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 13.256778699999813,
+            "marginal_saving_fcfs": 593.8711566533154,
+            "marginal_saving_opt": 595.2365293676411
+          },
+          {
+            "units": 3,
+            "fcfs_delay": 145.6147996360927,
+            "opt_delay": 145.6147996360927,
+            "fcfs_delayed15": 4.793333333333333,
+            "opt_delayed15": 4.793333333333333,
+            "opt_policy": "fcfs",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 10.983227400000033,
+            "marginal_saving_fcfs": 119.31895906059071,
+            "marginal_saving_opt": 97.36097869069849
+          },
+          {
+            "units": 4,
+            "fcfs_delay": 142.937159488126,
+            "opt_delay": 138.03673397131524,
+            "fcfs_delayed15": 4.74,
+            "opt_delayed15": 4.14,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 11.520746500000087,
+            "marginal_saving_fcfs": 2.6776401479666845,
+            "marginal_saving_opt": 7.578065664777455
+          },
+          {
+            "units": 5,
+            "fcfs_delay": 142.8727374552991,
+            "opt_delay": 131.3214939119193,
+            "fcfs_delayed15": 4.74,
+            "opt_delayed15": 3.86,
+            "opt_policy": "priority",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 12.395172300000013,
+            "marginal_saving_fcfs": 0.06442203282691139,
+            "marginal_saving_opt": 6.7152400593959385
+          }
+        ],
+        "knee_units": 3
+      },
+      "fuel_bowser": {
+        "points": [
+          {
+            "units": 1,
+            "fcfs_delay": 507.5457402130201,
+            "opt_delay": 482.30262709292333,
+            "fcfs_delayed15": 8.786666666666667,
+            "opt_delayed15": 7.86,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 11.95407699999987
+          },
+          {
+            "units": 2,
+            "fcfs_delay": 145.6147996360927,
+            "opt_delay": 145.6147996360927,
+            "fcfs_delayed15": 4.793333333333333,
+            "opt_delayed15": 4.793333333333333,
+            "opt_policy": "fcfs",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 11.097414899999876,
+            "marginal_saving_fcfs": 361.9309405769274,
+            "marginal_saving_opt": 336.68782745683063
+          },
+          {
+            "units": 3,
+            "fcfs_delay": 129.57322282380215,
+            "opt_delay": 129.68810661196932,
+            "fcfs_delayed15": 4.166666666666667,
+            "opt_delayed15": 3.4133333333333336,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 9.672092600000042,
+            "marginal_saving_fcfs": 16.041576812290543,
+            "marginal_saving_opt": 15.92669302412338
+          },
+          {
+            "units": 4,
+            "fcfs_delay": 129.22751561868577,
+            "opt_delay": 137.26755143595523,
+            "fcfs_delayed15": 4.166666666666667,
+            "opt_delayed15": 5.253333333333333,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 9.738200900000038,
+            "marginal_saving_fcfs": 0.3457072051163834,
+            "marginal_saving_opt": -7.579444823985909
+          }
+        ],
+        "knee_units": 3
+      },
+      "cleaning_crew": {
+        "points": [
+          {
+            "units": 1,
+            "fcfs_delay": 430.89588605787173,
+            "opt_delay": 396.3517902982808,
+            "fcfs_delayed15": 8.513333333333334,
+            "opt_delayed15": 8.466666666666667,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 14.727462399999922
+          },
+          {
+            "units": 2,
+            "fcfs_delay": 147.6812768398335,
+            "opt_delay": 147.6812768398335,
+            "fcfs_delayed15": 4.8933333333333335,
+            "opt_delayed15": 4.8933333333333335,
+            "opt_policy": "fcfs",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 11.067213999999922,
+            "marginal_saving_fcfs": 283.2146092180383,
+            "marginal_saving_opt": 248.6705134584473
+          },
+          {
+            "units": 3,
+            "fcfs_delay": 145.6147996360927,
+            "opt_delay": 145.6147996360927,
+            "fcfs_delayed15": 4.793333333333333,
+            "opt_delayed15": 4.793333333333333,
+            "opt_policy": "fcfs",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 10.950233200000184,
+            "marginal_saving_fcfs": 2.0664772037407886,
+            "marginal_saving_opt": 2.0664772037407886
+          },
+          {
+            "units": 4,
+            "fcfs_delay": 145.59638369635607,
+            "opt_delay": 138.21327984516097,
+            "fcfs_delayed15": 4.793333333333333,
+            "opt_delayed15": 4.54,
+            "opt_policy": "priority",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 9.661875499999951,
+            "marginal_saving_fcfs": 0.01841593973662725,
+            "marginal_saving_opt": 7.401519790931729
+          },
+          {
+            "units": 5,
+            "fcfs_delay": 145.59638369635607,
+            "opt_delay": 149.08824250611792,
+            "fcfs_delayed15": 4.793333333333333,
+            "opt_delayed15": 5.113333333333333,
+            "opt_policy": "plan",
+            "cp_status": "FEASIBLE",
+            "cp_solve_s": 11.650410200000124,
+            "marginal_saving_fcfs": 0.0,
+            "marginal_saving_opt": -10.874962660956953
+          }
+        ],
+        "knee_units": 2
+      }
+    },
+    "solve_time_s": {
+      "max": 42.995050499999934,
+      "mean": 13.496249013636357,
+      "n_solves": 22
+    },
+    "runtime_s": 380.8
+  },
+  "copilot_eval": {
+    "mock": {
+      "provider": "mock",
+      "model": "rule-based-v1",
+      "cases": 53,
+      "passed": 53,
+      "pass_rate": 1.0,
+      "by_category": {
+        "adversarial": {
+          "n": 6,
+          "pass": 6
+        },
+        "assumption": {
+          "n": 4,
+          "pass": 4
+        },
+        "bank": {
+          "n": 3,
+          "pass": 3
+        },
+        "compare": {
+          "n": 8,
+          "pass": 8
+        },
+        "critical_path": {
+          "n": 6,
+          "pass": 6
+        },
+        "invalid_params": {
+          "n": 3,
+          "pass": 3
+        },
+        "no_data": {
+          "n": 3,
+          "pass": 3
+        },
+        "out_of_scope": {
+          "n": 2,
+          "pass": 2
+        },
+        "scenario": {
+          "n": 11,
+          "pass": 11
+        },
+        "sensitivity": {
+          "n": 4,
+          "pass": 4
+        },
+        "sizing": {
+          "n": 3,
+          "pass": 3
+        }
+      },
+      "by_check": {
+        "args": {
+          "n": 34,
+          "pass": 34
+        },
+        "faithful": {
+          "n": 43,
+          "pass": 43
+        },
+        "forbidden": {
+          "n": 4,
+          "pass": 4
+        },
+        "mentions": {
+          "n": 1,
+          "pass": 1
+        },
+        "numbers": {
+          "n": 40,
+          "pass": 40
+        },
+        "refusal": {
+          "n": 53,
+          "pass": 53
+        },
+        "tool": {
+          "n": 53,
+          "pass": 53
+        },
+        "tool_error_reported": {
+          "n": 3,
+          "pass": 3
+        }
+      },
+      "faithfulness_fallbacks": 0,
+      "unsupported_numbers_in_final_answers": 0,
+      "latency_ms": {
+        "p50": 20.7,
+        "p95": 2045.3,
+        "max": 15723.9
+      },
+      "runtime_s": 25.5,
+      "note": "mock = deterministic rule-based planner/composer, not a language model; its score measures the tool pipeline and guardrails, and the questions were written by the same author as its parser"
+    }
+  },
+  "api": {
+    "all_ok": true,
+    "startup_s": 4.1,
+    "endpoints": {
+      "health": {
+        "method": "GET",
+        "path": "/health",
+        "status": 200,
+        "ok": true,
+        "client_ms": 1.8,
+        "server_ms": 0.3
+      },
+      "assumptions": {
+        "method": "GET",
+        "path": "/assumptions",
+        "status": 200,
+        "ok": true,
+        "client_ms": 19.5,
+        "server_ms": 17.7
+      },
+      "scenarios": {
+        "method": "GET",
+        "path": "/scenarios",
+        "status": 200,
+        "ok": true,
+        "client_ms": 3.8,
+        "server_ms": 2.3
+      },
+      "layout": {
+        "method": "GET",
+        "path": "/layout",
+        "status": 200,
+        "ok": true,
+        "client_ms": 1.9,
+        "server_ms": 0.6
+      },
+      "simulate": {
+        "method": "POST",
+        "path": "/simulate",
+        "status": 200,
+        "ok": true,
+        "client_ms": 33.8,
+        "server_ms": 32.3
+      },
+      "simulate_dual_door": {
+        "method": "POST",
+        "path": "/simulate",
+        "status": 200,
+        "ok": true,
+        "client_ms": 6.7,
+        "server_ms": 5.2
+      },
+      "simulate_invalid": {
+        "method": "POST",
+        "path": "/simulate",
+        "status": 422,
+        "ok": true,
+        "client_ms": 1.9,
+        "server_ms": 0.6
+      },
+      "montecarlo_submit": {
+        "method": "POST",
+        "path": "/montecarlo",
+        "status": 200,
+        "ok": true,
+        "client_ms": 3.2,
+        "server_ms": 1.9
+      },
+      "montecarlo_50k_end_to_end": {
+        "ok": true,
+        "client_ms": 348.9,
+        "progress_events": 17,
+        "runs_per_s": 145688.0,
+        "p95": 55.648142428071594
+      },
+      "montecarlo_cached": {
+        "method": "POST",
+        "path": "/montecarlo",
+        "status": 200,
+        "ok": true,
+        "client_ms": 2.1,
+        "server_ms": 0.8,
+        "cached": true
+      },
+      "compare": {
+        "method": "POST",
+        "path": "/compare",
+        "status": 200,
+        "ok": true,
+        "client_ms": 991.1,
+        "server_ms": 989.6
+      },
+      "sensitivity_tornado": {
+        "method": "POST",
+        "path": "/sensitivity",
+        "status": 200,
+        "ok": true,
+        "client_ms": 2639.8,
+        "server_ms": 2638.1
+      },
+      "sensitivity_sobol": {
+        "method": "POST",
+        "path": "/sensitivity",
+        "status": 200,
+        "ok": true,
+        "client_ms": 2739.4,
+        "server_ms": 2737.8
+      },
+      "optimize_turn": {
+        "method": "POST",
+        "path": "/optimize/turn",
+        "status": 200,
+        "ok": true,
+        "client_ms": 821.4,
+        "server_ms": 819.7
+      },
+      "optimize_bank": {
+        "method": "POST",
+        "path": "/optimize/bank",
+        "status": 200,
+        "ok": true,
+        "client_ms": 13395.2,
+        "server_ms": 13392.9
+      },
+      "bank_precomputed": {
+        "method": "GET",
+        "path": "/bank",
+        "status": 200,
+        "ok": true,
+        "client_ms": 44.7,
+        "server_ms": 42.4
+      },
+      "resources_sizing": {
+        "method": "GET",
+        "path": "/resources/sizing",
+        "status": 200,
+        "ok": true,
+        "client_ms": 5.1,
+        "server_ms": 3.5
+      },
+      "boarding_simulate": {
+        "method": "POST",
+        "path": "/boarding/simulate",
+        "status": 200,
+        "ok": true,
+        "client_ms": 23.7,
+        "server_ms": 22.1
+      },
+      "boarding_results": {
+        "method": "GET",
+        "path": "/boarding/results",
+        "status": 200,
+        "ok": true,
+        "client_ms": 4.6,
+        "server_ms": 3.2
+      },
+      "metrics": {
+        "method": "GET",
+        "path": "/metrics",
+        "status": 200,
+        "ok": true,
+        "client_ms": 11.5,
+        "server_ms": 9.9
+      },
+      "copilot_chat_sse": {
+        "ok": true,
+        "client_ms": 1954.2,
+        "first_event_ms": 1913.7,
+        "events": 30,
+        "tools": [
+          "get_critical_path"
+        ]
+      }
+    },
+    "note": "local smoke test, mock LLM, single machine; latencies include process-pool compute"
+  },
+  "value": {
+    "label": "Scenario output from config/assumptions.yaml (business group, engineering estimates); not an IndiGo figure.",
+    "inputs": {
+      "biz_fleet_size": 100.0,
+      "biz_turns_per_day": 6.0,
+      "biz_sector_block_min": 100.0,
+      "biz_contribution_per_sector_inr": 150000.0,
+      "biz_realisable_share": 0.25,
+      "biz_banks_per_station_day": 6.0,
+      "biz_cost_per_delay_min_inr": 5000.0,
+      "biz_belt_loader_annual_cost_inr": 2500000.0,
+      "biz_operating_days": 365.0
+    },
+    "turn_time": {
+      "dual_door": {
+        "p95_saved_min": 2.051334563617374,
+        "p95_saved_ci95": [
+          1.8256294996784763,
+          2.3396710334435626
+        ],
+        "freed_aircraft_min_per_year": 449242.26943220483,
+        "extra_sectors_per_year": 763.3613429539831,
+        "value_inr_per_year": 114504201.44309747,
+        "value_inr_per_year_at_ci": [
+          101905487.13956013,
+          130598961.31793171
+        ]
+      },
+      "plus_belt_loader": {
+        "p95_saved_min": 1.5440221488120542,
+        "p95_saved_ci95": [
+          1.3405206432427212,
+          1.8100999156186364
+        ],
+        "freed_aircraft_min_per_year": 338140.8505898399,
+        "extra_sectors_per_year": 574.5756162707121,
+        "value_inr_per_year": 86186342.44060682,
+        "value_inr_per_year_at_ci": [
+          74827016.76016119,
+          101038635.55276696
+        ]
+      },
+      "plus_catering_truck": {
+        "p95_saved_min": 0.8360139213553879,
+        "p95_saved_ci95": [
+          0.7023400207064426,
+          1.0189089724039067
+        ],
+        "freed_aircraft_min_per_year": 183087.04877682994,
+        "extra_sectors_per_year": 311.1051317775736,
+        "value_inr_per_year": 46665769.766636044,
+        "value_inr_per_year_at_ci": [
+          39204176.948446475,
+          56874856.153439336
+        ]
+      },
+      "all_combined": {
+        "p95_saved_min": 11.277170992535382,
+        "p95_saved_ci95": [
+          11.05521121017005,
+          11.547615459568153
+        ],
+        "freed_aircraft_min_per_year": 2469700.4473652486,
+        "extra_sectors_per_year": 4196.5638108310195,
+        "value_inr_per_year": 629484571.624653,
+        "value_inr_per_year_at_ci": [
+          617094916.5761815,
+          644580611.1891029
+        ]
+      }
+    },
+    "turn_time_tornado_top_change": {
+      "change": "dual_door",
+      "rows": [
+        {
+          "param": "biz_realisable_share",
+          "low_value": 0.1,
+          "high_value": 0.5,
+          "out_low": 45801680.577238984,
+          "out_high": 229008402.88619494,
+          "swing": 183206722.30895597,
+          "base": 114504201.44309747
+        },
+        {
+          "param": "biz_contribution_per_sector_inr",
+          "low_value": 75000.0,
+          "high_value": 250000.0,
+          "out_low": 57252100.721548736,
+          "out_high": 190840335.73849577,
+          "swing": 133588235.01694703,
+          "base": 114504201.44309747
+        },
+        {
+          "param": "biz_fleet_size",
+          "low_value": 80.0,
+          "high_value": 120.0,
+          "out_low": 91603361.15447797,
+          "out_high": 137405041.731717,
+          "swing": 45801680.57723902,
+          "base": 114504201.44309747
+        },
+        {
+          "param": "biz_turns_per_day",
+          "low_value": 5.0,
+          "high_value": 7.0,
+          "out_low": 95420167.8692479,
+          "out_high": 133588235.01694705,
+          "swing": 38168067.14769915,
+          "base": 114504201.44309747
+        },
+        {
+          "param": "biz_sector_block_min",
+          "low_value": 80.0,
+          "high_value": 130.0,
+          "out_low": 132518437.25527103,
+          "out_high": 95110553.56039342,
+          "swing": 37407883.69487761,
+          "base": 114504201.44309747
+        }
+      ]
+    },
+    "bank_dispatch": {
+      "policy": "plan",
+      "saved_per_bank_min": 10.409185207489381,
+      "saved_ci95": [
+        8.038507294106783,
+        12.77986312087198
+      ],
+      "delay_min_avoided_per_station_year": 22796.115604401744,
+      "value_inr_per_station_year": 113980578.02200872,
+      "value_inr_per_station_year_at_ci": [
+        88021654.87046927,
+        139939501.1735482
+      ]
+    },
+    "bank_dispatch_tornado": [
+      {
+        "param": "biz_cost_per_delay_min_inr",
+        "low_value": 2000.0,
+        "high_value": 10000.0,
+        "out_low": 45592231.20880349,
+        "out_high": 227961156.04401743,
+        "swing": 182368924.83521396,
+        "base": 113980578.02200872
+      },
+      {
+        "param": "biz_banks_per_station_day",
+        "low_value": 4.0,
+        "high_value": 8.0,
+        "out_low": 75987052.01467249,
+        "out_high": 151974104.02934498,
+        "swing": 75987052.01467249,
+        "base": 113980578.02200872
+      }
+    ],
+    "belt_loader_sizing": {
+      "current_units": 6,
+      "knee_units": 7,
+      "steps": [
+        {
+          "from_units": 5,
+          "to_units": 6,
+          "fcfs_delay_min_avoided_per_bank": 107.53359602371793,
+          "delay_min_avoided_per_station_year": 235498.57529194228,
+          "breakeven_cost_per_delay_min_inr": 10.615775475077955,
+          "net_value_inr_per_station_year": 1174992876.4597113
+        },
+        {
+          "from_units": 6,
+          "to_units": 7,
+          "fcfs_delay_min_avoided_per_bank": 28.418644574682375,
+          "delay_min_avoided_per_station_year": 62236.8316185544,
+          "breakeven_cost_per_delay_min_inr": 40.16913996076056,
+          "net_value_inr_per_station_year": 308684158.092772
+        },
+        {
+          "from_units": 7,
+          "to_units": 8,
+          "fcfs_delay_min_avoided_per_bank": 3.4698345020047725,
+          "delay_min_avoided_per_station_year": 7598.9375593904515,
+          "breakeven_cost_per_delay_min_inr": 328.9933599876214,
+          "net_value_inr_per_station_year": 35494687.796952255
+        },
+        {
+          "from_units": 8,
+          "to_units": 9,
+          "fcfs_delay_min_avoided_per_bank": 0.1766046410607629,
+          "delay_min_avoided_per_station_year": 386.7641639230708,
+          "breakeven_cost_per_delay_min_inr": 6463.887384605937,
+          "net_value_inr_per_station_year": -566179.1803846462
+        }
+      ]
+    }
+  }
+}

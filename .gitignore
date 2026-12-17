@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+.env.*
+
+# Node / build
+node_modules/
+web/dist/
+
+# Source manual: copyrighted, not redistributed (see docs/SOURCES.md)
+*.pdf
+
+# Local artefacts
+*.zip
+PROGRESS.md
+reports/figures/*.svg

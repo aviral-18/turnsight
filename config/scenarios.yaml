@@ -1,0 +1,118 @@
+# Analysis settings used by scripts/run_mc.py and the API.
+analysis:
+  mc_runs: 10000
+  seed: 2026
+  targets_min: [30, 35, 40, 45, 50]
+  sobol_n: 2048
+  bootstrap: 1000
+  bank:
+    pools: {belt_loader: 6, catering_truck: 3, fuel_bowser: 2, cleaning_crew: 3}   # sample station resourcing (estimate)
+    replications: 300
+    seed: 77
+    cp_det_time: 20.0      # CP-SAT deterministic work budget (reproducible; ~45 s wall on 8 threads)
+    sizing_det_time: 5.0   # shorter budget per sizing point
+    sizing_range: {belt_loader: [3, 9], catering_truck: [1, 5], fuel_bowser: [1, 4], cleaning_crew: [1, 5]}
+
+# Named scenario presets. Every field maps 1:1 to turnsight.scenario.Scenario.
+# `improvements` are overrides applied on top of `baseline`.
+
+validation:
+  airbus_full_servicing:
+    label: "AIRBUS FULL SERVICING (AC Fig 5-2-0-991-007-A01, TRT 52 min)"
+    pax: 185                    # AC §5-2-0 para 2.A: 185 pax, 1 PBB at door 1L
+    stand: contact
+    doors: 1
+    boarding_source: airbus_rate
+    fste_1r: 4
+    fste_4r: 10
+    catering_trucks: 1
+    cleaning_fixed_min: 22.3    # 'available time' bar (derived)
+    fuel: true
+    fuel_uplift_l: 20000
+    fuel_with_pax: false
+    water_lav: true
+    cargo_mode: uld
+    belt_loaders: 2             # '2 cargo loaders' for FWD/AFT ULD holds
+    chocks_gpu: true
+    disruptions: false
+    airbus_trt_min: 52
+  airbus_outstation:
+    label: "AIRBUS OUTSTATION (AC Fig 5-3-0-991-004-A01, TRT 23 min)"
+    pax: 220                    # AC §5-3-0 para 2.A: 220 pax, 2 stairs at 1L and 4L
+    stand: remote
+    doors: 2
+    boarding_source: airbus_rate
+    fste_1r: 2                  # catering 'as required' in available time: 2.4 min = 2 x 1.2 min
+    fste_4r: 0
+    catering_trucks: 1
+    cleaning_fixed_min: 2.4
+    fuel: false                 # 'No refueling'
+    water_lav: false            # 'No potable water servicing. No toilet servicing.'
+    cargo_mode: uld
+    belt_loaders: 2
+    chocks_gpu: false           # 'Other equipment: t = t0'
+    disruptions: false
+    param_overrides:
+      outbound_bags_ready_min: 10.1   # derived: chart loading starts 12.1 = 10.1 + 2.0 loader positioning
+      remote_stand_extra_min: 0.0     # chart: stairs at t0, no bus lag
+    airbus_trt_min: 23
+
+baseline:
+  label: "LCC BASELINE — A321neo 220Y, contact stand, 1 door, zone back-to-front"
+  aircraft: A321neo
+  stand: contact
+  doors: 1
+  boarding_strategy: back_to_front
+  boarding_source: agent_model   # fste_1r / fste_4r omitted -> LCC estimates fste_1r_lcc / fste_4r_lcc
+  catering_trucks: 1
+  cleaning_crew_size: 4
+  fuel: true
+  fuel_with_pax: false
+  water_lav: true
+  cargo_mode: bulk
+  belt_loaders: 1
+  chocks_gpu: true
+  disruptions: true
+
+# cost_class order used by the copilot for 'cheapest change': procedure < stand_policy < labour < equipment < mixed
+improvements:
+  dual_door:
+    label: "DUAL-DOOR (remote stand, stairs 1L + 4L)"
+    overrides: {stand: remote, doors: 2}
+    cost_class: stand_policy   # qualitative engineering judgement, not a costed estimate
+    cost_note: "Remote stand + stairs at 1L and 4L; needs buses and a free remote stand, no new GSE type"
+  outside_in:
+    label: "OUTSIDE-IN BOARDING (WilMA)"
+    overrides: {boarding_strategy: outside_in}
+    cost_class: procedure   # qualitative engineering judgement, not a costed estimate
+    cost_note: "Gate boarding-group change only; no equipment"
+  plus_belt_loader:
+    label: "+1 BELT LOADER (1 -> 2)"
+    overrides: {belt_loaders: 2}
+    cost_class: equipment   # qualitative engineering judgement, not a costed estimate
+    cost_note: "One more belt loader + operator per turn (annual cost: biz_belt_loader_annual_cost_inr)"
+  fuel_with_pax:
+    label: "FUELLING WITH PAX ON BOARD"
+    overrides: {fuel_with_pax: true}
+    cost_class: procedure   # qualitative engineering judgement, not a costed estimate
+    cost_note: "Fuelling-with-passengers SOP (cabin crew at doors, evacuation route clear); no equipment"
+  faster_cleaning:
+    label: "CLEANING CREW 4 -> 6"
+    overrides: {cleaning_crew_size: 6}
+    cost_class: labour   # qualitative engineering judgement, not a costed estimate
+    cost_note: "Two more cleaners per turn"
+  plus_catering_truck:
+    label: "+1 CATERING TRUCK (1 -> 2)"
+    overrides: {catering_trucks: 2}
+    cost_class: equipment   # qualitative engineering judgement, not a costed estimate
+    cost_note: "Second catering high-loader + driver (caterer contract)"
+  dual_door_fuel_pax:
+    label: "DUAL-DOOR + FUEL WITH PAX"
+    overrides: {stand: remote, doors: 2, fuel_with_pax: true}
+    cost_class: mixed   # qualitative engineering judgement, not a costed estimate
+    cost_note: "Combination of stand policy and procedure"
+  all_combined:
+    label: "ALL FOUR: DUAL-DOOR, FUEL W/ PAX, 2 LOADERS, CREW 6"
+    overrides: {stand: remote, doors: 2, fuel_with_pax: true, belt_loaders: 2, cleaning_crew_size: 6}
+    cost_class: mixed   # qualitative engineering judgement, not a costed estimate
+    cost_note: "Combination of stand policy, procedure, equipment and labour"

@@ -1,0 +1,304 @@
+<section id="pitch" data-s>
+<h2>Pitch scripts</h2>
+<div class="pitch"><span class="lab">30 seconds</span>
+"I built TurnSight, a simulator and optimiser for the A321neo ground turnaround. I rebuilt the task network from Airbus's own servicing charts, and it reproduces them to within {{ f(m.validation.airbus_full_servicing.gap_min, 1) }} minutes. Then I added uncertainty: the low-cost baseline turn has a P95 of {{ f(m.mc.baseline.p95) }} minutes. I ranked the fixes with paired confidence intervals, and dual-door boarding is the biggest single gain at {{ f(comps["dual_door"]["p95_saved"]) }} minutes. A CP-SAT model then showed that for a busy bank, one more belt loader beats clever dispatch. It ships with a web app and an AI copilot that is not allowed to state a number it can't trace to the simulator."</div>
+<div class="pitch"><span class="lab">2 minutes</span>
+<p><b>Problem.</b> A turn is a race between parallel ground processes that share doors, equipment and people. Planning uses a fixed turn time, but delays live in the tail: the P95, not the average.</p>
+<p><b>Approach.</b> I built the turn as a phase-level task graph (drive, set-up, work, removal) from the Airbus AC charts, in two engines that give identical results: a vectorised NumPy engine for {{ i(m.mc.throughput.vectorised_runs_per_s) }} turns a second, and a SimPy discrete-event engine for equipment and multi-aircraft banks. Boarding is an agent model calibrated to Airbus's rate. Every input lives in one register with its source and a confidence level; the {{ sum(1 for p in A.params.values() if p.confidence == "engineering_estimate") }} estimates are swept in a sensitivity analysis.</p>
+<p><b>Findings.</b> Only {{ pct(m.mc.baseline.p_on_time["45"]) }} of baseline turns finish within 45 minutes. Re-sequencing tasks cannot help: CP-SAT proves the standard order optimal. Dual-door boarding saves {{ f(comps["dual_door"]["p95_saved"]) }} min at P95 (95% CI {{ ci(comps["dual_door"]["p95_saved_ci95"]) }}). Outside-in boarding is the cheapest reliable gain. In a {{ len(bank.schedule) }}-flight bank, optimised dispatch saves {{ f(cmpb.total_delay.pct) }}% of delay but shifts it between flights; a {{ bank.pools.belt_loader + 1 }}th belt loader saves more.</p>
+<p><b>Product.</b> A FastAPI service and a React/D3 app with seven views. The LangGraph copilot answers from seven simulator tools, and an automatic check rejects any number not traceable to a cited tool output.</p>
+<p><b>Honesty.</b> No operational data went into this. The memo ends with an eight-week validation plan built around exactly that gap.</p></div>
+<div class="pitch"><span class="lab">Why this project for an airline</span>
+"On-time performance is earned on the ground, one turn at a time. I wanted something an ops or digital team could use the day they connect it to real milestone data: the assumptions are explicit, every result has a confidence interval, and the AI layer can't make numbers up."</div>
+</section>
+
+<section id="results" data-s>
+<h2>Results at a glance</h2>
+<div class="scroll"><table>
+<thead><tr><th>Result</th><th class="r">Value</th><th>How it was produced</th></tr></thead>
+<tbody>
+<tr><td>Airbus full-servicing replica</td><td class="r num">{{ f(m.validation.airbus_full_servicing.tat_min, 2) }} vs {{ f(m.validation.airbus_full_servicing.airbus_trt_min, 0) }} min</td><td>deterministic DES, AC chart inputs</td></tr>
+<tr><td>Airbus outstation replica</td><td class="r num">{{ f(m.validation.airbus_outstation.tat_min, 2) }} vs {{ f(m.validation.airbus_outstation.airbus_trt_min, 0) }} min</td><td>same model, second chart</td></tr>
+<tr><td>LCC baseline, nominal</td><td class="r num">{{ f(m.validation.baseline_deterministic.tat_min, 2) }} min</td><td>all inputs at nominal, no disruptions</td></tr>
+<tr><td>LCC baseline P50 / P95</td><td class="r num">{{ f(m.mc.baseline.p50) }} / {{ f(m.mc.baseline.p95) }} min</td><td>{{ i(m.mc.baseline.runs) }} Monte Carlo runs</td></tr>
+<tr><td>Dual-door P95 saving</td><td class="r num">{{ f(comps["dual_door"]["p95_saved"], 2) }} [{{ ci(comps["dual_door"]["p95_saved_ci95"], 2) }}]</td><td>paired CRN, bootstrap CI</td></tr>
+<tr><td>All four changes combined</td><td class="r num">{{ f(comps["all_combined"]["p95_saved"], 2) }} min</td><td>paired CRN</td></tr>
+<tr><td>Bank delay saved by CP-SAT dispatch</td><td class="r num">{{ f(cmpb.total_delay.saved, 2) }} [{{ ci(cmpb.total_delay.saved_ci95, 2) }}] min</td><td>{{ bank.replications }} stochastic replications</td></tr>
+<tr><td>Belt-loader knee</td><td class="r num">{{ m.optimizer.sizing.belt_loader.knee_units }} (station {{ bank.pools.belt_loader }})</td><td>sizing curve, {{ bank.sizing_reps }} paired replications per point</td></tr>
+<tr><td>Copilot eval (mock provider)</td><td class="r num">{{ m.copilot_eval.mock.passed }}/{{ m.copilot_eval.mock.cases }}</td><td>development set; LLM providers not measured</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="glossary" data-s>
+<h2>Glossary</h2>
+<dl class="gloss">
+<dt>TAT / turn time</dt><dd>Time from on-blocks (aircraft parked, chocks in) to off-blocks (ready for pushback).</dd>
+<dt>TRT</dt><dd>Turn-round time in the Airbus AC charts: the planning value the model is validated against.</dd>
+<dt>AC</dt><dd>Airbus <i>Aircraft Characteristics — Airport and Maintenance Planning</i>: dimensions, servicing points and typical turnaround charts.</dd>
+<dt>Critical path</dt><dd>The chain of tasks with zero slack; any delay on it delays off-blocks one for one.</dd>
+<dt>Criticality index</dt><dd>Share of Monte Carlo runs in which a task lies on the critical path.</dd>
+<dt>Slack / float</dt><dd>How long a task can slip without moving off-blocks (latest start minus earliest start).</dd>
+<dt>P50 / P95</dt><dd>Median and 95th percentile of the turn-time distribution. P95 is the planning-relevant tail: about one turn in twenty is worse.</dd>
+<dt>GSE</dt><dd>Ground support equipment: belt loaders, catering high-loaders, fuel bowsers, water and toilet trucks, GPU, stairs.</dd>
+<dt>PBB</dt><dd>Passenger boarding bridge (contact stand, door 1L only). A remote stand uses stairs and buses, allowing doors 1L and 4L.</dd>
+<dt>Bank</dt><dd>A cluster of arrivals at a station within a short window, all competing for the same GSE pool.</dd>
+<dt>FCFS</dt><dd>First-come-first-served dispatch: the next free unit goes to the earliest request.</dd>
+<dt>SOP lanes</dt><dd>The standard order in which one unit serves a turn's jobs (for example aft hold, then forward hold).</dd>
+<dt>DES</dt><dd>Discrete-event simulation: time jumps from event to event; resources queue. Here: SimPy.</dd>
+<dt>DAG</dt><dd>Directed acyclic graph of tasks and precedence constraints.</dd>
+<dt>Monte Carlo</dt><dd>Repeat the simulation with inputs sampled from their distributions to get an output distribution.</dd>
+<dt>CRN</dt><dd>Common random numbers: compare scenarios on the same random draws so the noise cancels in the difference.</dd>
+<dt>Bootstrap</dt><dd>Resample the runs with replacement to estimate the sampling uncertainty of a statistic such as a P95 difference.</dd>
+<dt>Tornado</dt><dd>One-at-a-time sensitivity: move each input to its low and high bound and record the output swing.</dd>
+<dt>Sobol indices</dt><dd>Variance-based global sensitivity. S1 = share of output variance from one input alone; ST = including its interactions.</dd>
+<dt>Engineering estimate</dt><dd>An input with no document behind it. Flagged in the register and swept in the sensitivity analysis.</dd>
+<dt>RCPSP</dt><dd>Resource-constrained project scheduling problem: schedule tasks with precedence and limited resources to minimise makespan.</dd>
+<dt>CP-SAT</dt><dd>Google OR-Tools' constraint-programming solver built on a SAT engine with lazy clause generation; strong on scheduling.</dd>
+<dt>Interval variable</dt><dd>CP-SAT variable for a task: start, size, end, optionally present.</dd>
+<dt>AddMultipleCircuit</dt><dd>CP-SAT routing constraint: arc literals that form several tours through a depot, one per vehicle.</dd>
+<dt>Knee</dt><dd>Unit count after which one more unit removes less than 10% of the remaining delay.</dd>
+<dt>Agent-based model</dt><dd>Simulates individuals (passengers) with simple rules; system behaviour (aisle blocking) emerges.</dd>
+<dt>Outside-in (WilMA)</dt><dd>Boarding by seat type: window, then middle, then aisle.</dd>
+<dt>Steffen method</dt><dd>Alternate rows and sides so that neighbouring passengers stow bags in parallel.</dd>
+<dt>LangGraph</dt><dd>Library for building LLM agents as explicit state graphs (nodes, edges, loops).</dd>
+<dt>Tool calling</dt><dd>The LLM emits a structured function call; the application runs it and returns the result.</dd>
+<dt>Faithfulness check</dt><dd>TurnSight's automated rule: every number in an answer must round from a number in a cited tool output (or appear in the question).</dd>
+<dt>SSE</dt><dd>Server-sent events: one-way streaming over HTTP; used for Monte Carlo progress and copilot answers.</dd>
+<dt>OTP</dt><dd>On-time performance; the usual definition counts a departure within 15 minutes of schedule as on time.</dd>
+</dl>
+</section>
+
+<section id="architecture" data-s>
+<h2>Architecture</h2>
+<p>One config layer, one core library, and four consumers: batch scripts, the API, the copilot and the doc renderer. Every reported number passes through <code>reports/metrics.json</code>.</p>
+<div class="mermaid">flowchart LR
+  subgraph Config
+    A[assumptions.yaml]
+    P[precedence.yaml]
+    S[scenarios.yaml]
+  end
+  subgraph Core[turnsight library]
+    N[network.py: phase DAG + vectorised pass]
+    E[engine.py: SimPy DES]
+    B[boarding.py: agent model]
+    MC[montecarlo + sensitivity]
+    O[optimize: CP-SAT turn + bank]
+  end
+  A --> N
+  P --> N
+  S --> N
+  B -- fitted lognormal --> N
+  N --> E
+  N --> MC
+  E --> O
+  MC --> R[(metrics.json)]
+  O --> R
+  R --> D[render_docs: README, memo, this guide]
+  API[FastAPI + process pool] --> N
+  API --> MC
+  API --> O
+  API --> G[LangGraph copilot]
+  G --> T[7 typed tools]
+  T --> N
+  UI[React + D3] --> API</div>
+<h3>Request sequence: a Monte Carlo job</h3>
+<div class="mermaid">sequenceDiagram
+  participant UI as React UI
+  participant API as FastAPI
+  participant Pool as Process pool
+  UI->>API: POST /montecarlo (scenario, runs, seed)
+  API->>API: job id = hash(scenario, runs, seed, targets)
+  alt cached
+    API-->>UI: done, cached=true
+  else new
+    API->>Pool: chunks of runs, each with its own sub-seed
+    API-->>UI: job id
+    UI->>API: GET /montecarlo/id/events (SSE)
+    Pool-->>API: chunk results
+    API-->>UI: progress events
+    API->>API: aggregate quantiles, CIs, criticality
+    API-->>UI: done
+  end</div>
+<h3>Request sequence: a copilot question</h3>
+<div class="mermaid">sequenceDiagram
+  participant U as User
+  participant G as Guard
+  participant L as LLM
+  participant T as Tools
+  participant V as Verify
+  U->>G: question
+  G-->>U: refuse (injection, no data, off topic)
+  G->>L: in scope
+  loop up to 4 tool rounds
+    L->>T: tool call (validated args)
+    T-->>L: result with id T1, T2
+  end
+  L->>V: draft answer with citations
+  V->>V: every number must round from a cited output
+  V-->>L: one repair round if it fails
+  V-->>U: verified answer, or template built from tool outputs</div>
+</section>
+
+<section id="simulation" data-s>
+<h2>Simulation design</h2>
+<p><b>Task network.</b> Each turnaround task (deplaning, catering at 1R and 4R, refuelling, cleaning, hold unloading and loading, water, toilet service, boarding, load sheet, headcount, doors) becomes up to four phases: <i>travel</i> (equipment drives in), <i>set-up</i> (position, connect), <i>work</i> and <i>teardown</i>. Precedence is declared in <code>config/precedence.yaml</code> with three edge types: work after work, set-up after work, and work after another task's teardown. Conditions switch edges on and off by scenario (for example the 4L door only exists on remote stands).</p>
+<p><b>Two engines, one network.</b> The vectorised engine processes the DAG in topological order over an array of R runs at once: earliest start = max of predecessors' finish; equipment lanes add "previous job on this unit + travel" as a predecessor. The SimPy engine runs the same network as processes and resources, so it can do what the array cannot: dynamic dispatch across many aircraft, queues, utilisation and event logs. On the standard sequence they agree exactly (unit-tested), and the vectorised one is about {{ i(m.mc.throughput.vectorised_runs_per_s / m.mc.throughput.des_runs_per_s) }} times faster.</p>
+<p><b>Rules taken from the AC charts.</b> Equipment that stays at the same spot between consecutive jobs is not torn down and set up again (the AC chart shows loaders idling in place between unloading and loading). Cleaning fills the available time. Ties on the critical path go to the task that is not "available-time" work.</p>
+<p><b>Uncertainty.</b> Durations are lognormal or triangular around the AC values; disruptions (late catering or bowser, a PRM passenger, a no-show offload, a late load sheet) are Bernoulli events with a delay distribution. Boarding enters as a lognormal minutes-per-passenger fitted to the agent model (KS statistic ≤ {{ f(m.boarding.fit_ks_max, 3) }}).</p>
+<figure><img src="{{ img('tat_distribution') }}" alt="Histogram of baseline turn time"><figcaption>Baseline TAT distribution, {{ i(m.mc.baseline.runs) }} runs. Source: scripts/run_mc.py.</figcaption></figure>
+</section>
+
+<section id="critical-path" data-s>
+<h2>Critical path by hand</h2>
+<p>The nominal baseline turn (all inputs at their nominal value, one door, one catering truck, one belt loader) from <code>scripts/run_sim.py</code>. Forward pass: each task starts at the latest finish among its predecessors.</p>
+$$ES_j=\max_{i\in\text{pred}(j)} EF_i,\qquad EF_j = ES_j + d_j,\qquad \text{TAT}=EF_{\text{doors closed}}$$
+<div class="scroll"><table>
+<thead><tr><th>Task (work phase)</th><th class="r">Start</th><th class="r">End</th><th class="r">Duration</th><th>Unit</th></tr></thead>
+<tbody>
+{{ "".join(f'<tr class="{"crit" if t["task"] in m.validation.baseline_deterministic.critical_path else ""}"><td>{t["task"]}</td><td class="r num">{f(t["start"], 2)}</td><td class="r num">{f(t["end"], 2)}</td><td class="r num">{f(t["end"] - t["start"], 2)}</td><td class="num">{t["unit"] or "—"}</td></tr>' for t in m.validation.baseline_deterministic.timeline) }}
+</tbody></table></div>
+<p><b>Reading it.</b> The orange rows form the critical chain: door 1L opens, deplaning, catering at 1R, catering at 4R, boarding, headcount, doors closed. Three things to say out loud in an interview:</p>
+<ol>
+<li><b>The catering gap.</b> Catering 1R ends at {{ f([t for t in m.validation.baseline_deterministic.timeline if t["task"] == "CAT_1R"][0]["end"], 2) }} but 4R does not start until {{ f([t for t in m.validation.baseline_deterministic.timeline if t["task"] == "CAT_4R"][0]["start"], 2) }}: the single truck must close up, drive round the nose and set up again ({{ f([t for t in m.validation.baseline_deterministic.timeline if t["task"] == "CAT_4R"][0]["start"] - [t for t in m.validation.baseline_deterministic.timeline if t["task"] == "CAT_1R"][0]["end"], 2) }} min on the critical path). That is why a second catering truck helps.</li>
+<li><b>The merge.</b> The load sheet and headcount start at the later of boarding end ({{ f([t for t in m.validation.baseline_deterministic.timeline if t["task"] == "BOARD"][0]["end"], 2) }}) and forward-hold loading end ({{ f([t for t in m.validation.baseline_deterministic.timeline if t["task"] == "LOAD_FWD"][0]["end"], 2) }}). The cargo chain therefore has {{ f([t for t in m.validation.baseline_deterministic.timeline if t["task"] == "BOARD"][0]["end"] - [t for t in m.validation.baseline_deterministic.timeline if t["task"] == "LOAD_FWD"][0]["end"], 2) }} min of slack: a small disruption on the single belt loader moves the critical path to the holds. That is why the criticality index matters more than one deterministic path.</li>
+<li><b>Boarding dominates.</b> Boarding alone is {{ f([t for t in m.validation.baseline_deterministic.timeline if t["task"] == "BOARD"][0]["end"] - [t for t in m.validation.baseline_deterministic.timeline if t["task"] == "BOARD"][0]["start"], 2) }} min of the {{ f(m.validation.baseline_deterministic.tat_min, 2) }}, so door count and boarding order are the big levers.</li>
+</ol>
+<div class="callout">Backward pass for slack: \(LF_j=\min_{k\in\text{succ}(j)} LS_k\), \(LS_j = LF_j-d_j\), slack \(=LS_j-ES_j\). The copilot's <code>get_critical_path</code> tool returns slack this way for any task.</div>
+</section>
+
+<section id="boarding" data-s>
+<h2>Boarding model</h2>
+<p>A cell-based agent model of the {{ A.v("seats_a321neo") }}-seat single-class cabin. Each passenger enters at a door after a headway, walks the aisle one row at a time without overtaking, stops at their row, stows a bag (time grows with the bin fill), and waits for seated neighbours to stand up if they are blocking the window or middle seat. With two doors, rows split near the midpoint between door stations.</p>
+<p><b>Calibration.</b> The door headway is the one free parameter. It is set by bisection so that random boarding through one door gives the Airbus AC rate of {{ A.v("boarding_rate_airbus") }} passengers a minute: headway = {{ m.boarding.calibrated_headway_s }} s. The other strategies are then predictions, not fits.</p>
+<div class="scroll"><table>
+<thead><tr><th>Strategy</th><th class="r">One door, P50 (min)</th><th class="r">P5–P95</th><th class="r">Two doors, P50</th><th class="r">Two-door saving</th></tr></thead>
+<tbody>
+{{ "".join(f'<tr><td>{s}</td><td class="r num">{f(m.boarding.results[s + "|1"]["p50"], 1)}</td><td class="r num">{f(m.boarding.results[s + "|1"]["p5"], 1)}–{f(m.boarding.results[s + "|1"]["p95"], 1)}</td><td class="r num">{f(m.boarding.results[s + "|2"]["p50"], 1)}</td><td class="r num">{f(m.boarding.dual_door_reduction_pct[s], 0)}%</td></tr>' for s in sorted(m.boarding.dual_door_reduction_pct, key=lambda s: m.boarding.results[s + "|1"]["p50"])) }}
+</tbody></table></div>
+<p><b>Literature check.</b> On the geometry of {{ m.boarding.literature_validation.source }} the model ranks the strategies in the same order as the experiment (Spearman {{ f(m.boarding.literature_validation.spearman_rho, 1) }}). The model overstates the gaps between methods: real passengers do not board in perfect order, and families board together.</p>
+<figure><img src="{{ img('boarding_strategies') }}" alt="Boarding time by strategy"><figcaption>Boarding time by strategy and door count, {{ m.boarding.reps_per_strategy }} replications each. Source: scripts/run_boarding.py.</figcaption></figure>
+</section>
+
+<section id="monte-carlo" data-s>
+<h2>Monte Carlo and sensitivity</h2>
+<h3>Common random numbers and paired confidence intervals</h3>
+<p>Every scenario uses the same seed, so run <i>i</i> in the baseline and run <i>i</i> in the alternative share their random draws. The noise cancels in the difference:</p>
+$$\operatorname{Var}(A-B)=\operatorname{Var}A+\operatorname{Var}B-2\operatorname{Cov}(A,B)$$
+<p>With strongly positive covariance, the CI on "minutes saved" is far tighter than for two independent runs, which is how a small but real gain (outside-in, {{ f(comps["outside_in"]["p95_saved"], 2) }} min) gets a CI that excludes zero.</p>
+<p><b>P95 difference CI.</b> Paired bootstrap: resample run indices with replacement {{ i(m.mc.settings.bootstrap) }} times, recompute \(q_{0.95}(A^*)-q_{0.95}(B^*)\), take the central 95% of the differences.</p>
+<p><b>CI for one quantile.</b> Distribution-free, from order statistics: the number of runs below the true \(q_p\) is Binomial(\(n,p\)), so</p>
+$$\Big[X_{(l)},\,X_{(u)}\Big],\quad l,u=\Big\lfloor np\mp z_{0.975}\sqrt{np(1-p)}\Big\rceil$$
+<div class="chartbox"><h4>P95 confidence-interval width shrinks with runs, roughly as one over the square root of n</h4>
+<canvas data-chart='{{ js({"type": "line", "x": "Monte Carlo runs", "y": "P95 CI width, min", "zero": True, "data": {"labels": [c["n"] for c in m.mc.convergence], "datasets": [{"label": "P95 95% CI width", "c": "--acc", "data": [round(c["p95_ci_width"], 3) for c in m.mc.convergence]}]} }) }}' height="260"></canvas>
+<p class="faint" style="font-size:13px;margin:4px 0 0">Source: metrics.json mc.convergence (baseline). At {{ i(m.mc.settings.mc_runs) }} runs the CI is {{ f([c for c in m.mc.convergence if c["n"] == m.mc.settings.mc_runs][0]["p95_ci_width"], 2) if [c for c in m.mc.convergence if c["n"] == m.mc.settings.mc_runs] else "—" }} min wide.</p></div>
+<h3>Sensitivity</h3>
+<p><b>Tornado (one at a time).</b> Each uncertain input moves to its P5 and P95 (or range ends) with the rest nominal, on common random numbers. It is easy to explain, but it misses interactions.</p>
+<p><b>Sobol (variance-based).</b> Saltelli sampling with N = {{ i(m.mc.sobol.n_base) }} ({{ i(m.mc.sobol.evaluations) }} model evaluations, {{ f(m.mc.sobol.seconds, 2) }} s on the vectorised engine):</p>
+$$S_i=\frac{\operatorname{Var}\big(\mathbb E[Y\mid X_i]\big)}{\operatorname{Var}(Y)},\qquad S_{T_i}=\frac{\mathbb E\big[\operatorname{Var}(Y\mid X_{\sim i})\big]}{\operatorname{Var}(Y)}$$
+<p>The sum of first-order indices is {{ f(m.mc.sobol.sum_S1, 2) }}, so about {{ pct(1 - m.mc.sobol.sum_S1) }} of the variance comes from interactions. That is why the combination of four changes saves more than the sum of its parts.</p>
+<p>The two methods rank differently on purpose. The tornado measures the <i>P95 swing</i> over a range, so load factor (which shifts every turn) leads with {{ f(tor[0]["swing_p95"]) }} min. Sobol measures the <i>share of variance</i>, so the PRM probability (rare but large, a step change) leads with ST = {{ f(m.mc.sobol.indices[0]["ST"], 2) }}.</p>
+<figure><img src="{{ img('tornado') }}" alt="Tornado chart"><figcaption>Tornado: P95 swing per input. Source: scripts/run_mc.py.</figcaption></figure>
+<figure><img src="{{ img('sobol') }}" alt="Sobol indices"><figcaption>Sobol first-order and total indices with bootstrap CIs.</figcaption></figure>
+<figure><img src="{{ img('minutes_saved') }}" alt="Minutes saved by change"><figcaption>P95 minutes saved per change, paired 95% CIs.</figcaption></figure>
+<figure><img src="{{ img('criticality') }}" alt="Criticality index"><figcaption>Criticality index of each task, baseline.</figcaption></figure>
+</section>
+
+<section id="optimizer" data-s>
+<h2>Optimiser formulations</h2>
+<h3>Single turn (RCPSP)</h3>
+<p>Tasks \(j\) with duration \(d_j\), precedence arcs \(E\), and a set of units \(U_r\) for each shared resource \(r\). Interval variables \([s_j, s_j+d_j)\); each job is assigned to exactly one unit (optional intervals), with travel between consecutive jobs on a unit.</p>
+$$\min\ C_{\max}\quad\text{s.t.}\quad s_j\ge s_i+d_i\ \ \forall(i,j)\in E,\qquad C_{\max}\ge s_j+d_j$$
+$$\textstyle\sum_{u\in U_r}x_{ju}=1,\qquad \text{NoOverlap}_u\big(\{[s_j,s_j+d_j)\,:\,x_{ju}=1\}\big)$$
+<p><b>Result:</b> status OPTIMAL in every resource case, and the optimum equals the standard sequence ({{ ", ".join(f(r["optimal_tat"]) for r in m.optimizer.rcpsp.values()) }} min). Under these rules shared trucks are called once the cabin is empty, so the absolute value is above the {{ f(m.validation.baseline_deterministic.tat_min, 2) }} min of the standard turn; the comparison is like for like.</p>
+<h3>Station bank (routing with time windows)</h3>
+<p>Each shared pool \(r\) is a set of vehicles leaving a depot node 0. Arc literal \(x_{ij}=1\) means one unit serves job \(i\) and then job \(j\). Travel \(\tau_{ij}\) depends on the stands, plus a fixed set-up time.</p>
+$$\text{AddMultipleCircuit}\big(\{x_{ij}\}\big),\qquad \textstyle\sum_j x_{0j}\le |U_r|,\qquad x_{ij}=1\Rightarrow s_j\ge s_i+d_i+\tau_{ij}$$
+$$\min\ \sum_{f}\Big(\text{delay}_f + w\cdot\text{late}_f\Big),\qquad \text{delay}_f\ge \text{offblock}_f-\text{STD}_f,\ \ \text{delay}_f\ge0,\ \ \text{late}_f=[\text{delay}_f>0]$$
+<p>Here \(w\) is a penalty in minutes for each late flight, which stops the solver from spreading small delays across many flights. A redundant cumulative constraint per pool tightens the bound. The FCFS dispatch is the warm start. Deterministic mode (fixed work budget, interleaved search) makes the plan identical on every run.</p>
+<p><b>From plan to policy.</b> A CP plan is a fixed order per unit. Under random durations that order can be wrong, so three policies are compared on a <i>nominal</i> DES run: follow the plan, use the plan's start times as dispatch priorities, or FCFS. The lowest-delay policy is then evaluated stochastically. Choosing on nominal data stops the selection from cherry-picking noise. Chosen here: <b>{{ pol }}</b>.</p>
+<!--toy-->
+<div class="callout"><span class="lab">Worked example (illustrative numbers, not results)</span>
+One catering truck, two aircraft. A arrives first and needs 1R then 4R; B needs 1R. FCFS serves A-1R, A-4R, then B-1R. If B has the tighter departure, the optimiser can reorder to A-1R, B-1R, A-4R when A has slack: the truck drives once more, A's 4R moves later but stays inside A's slack, and B leaves on time. The total delay falls, but A's own buffer shrinks. That is exactly the redistribution the bank results show.</div>
+<!--/toy-->
+<p><b>Bank results.</b> Nominal total delay {{ f(bank.deterministic.fcfs.total_delay) }} (FCFS) → {{ f(bank.deterministic[pol].total_delay) }} min. Stochastic: saves {{ f(cmpb.total_delay.saved, 2) }} min per bank [{{ ci(cmpb.total_delay.saved_ci95, 2) }}]. Biggest per-flight changes: {{ min(turn_delta, key=lambda t: t[1])[0] }} {{ f(min(turn_delta, key=lambda t: t[1])[1]) }} min, {{ max(turn_delta, key=lambda t: t[1])[0] }} +{{ f(max(turn_delta, key=lambda t: t[1])[1]) }} min.</p>
+<div class="chartbox"><h4>Mean bank delay falls steeply up to {{ m.optimizer.sizing.belt_loader.knee_units }} belt loaders, then flattens</h4>
+<canvas data-chart='{{ js({"type": "line", "x": "belt loaders in the pool", "y": "mean total bank delay, min", "zero": True, "data": {"labels": sorted(sz["belt_loader"]), "datasets": [{"label": "FCFS", "c": "--ink2", "data": [round(sz["belt_loader"][u]["fcfs_delay"], 1) for u in sorted(sz["belt_loader"])]}, {"label": "optimised", "c": "--acc", "data": [round(sz["belt_loader"][u]["opt_delay"], 1) for u in sorted(sz["belt_loader"])]}]} }) }}' height="260"></canvas>
+<p class="faint" style="font-size:13px;margin:4px 0 0">Source: metrics.json optimizer.sizing.belt_loader; {{ bank.sizing_reps }} paired replications per point, no CIs. Where the optimised line sits above FCFS, the plan did not beat FCFS under uncertainty.</p></div>
+<figure><img src="{{ img('bank_delay_by_turn') }}" alt="Delay by flight"><figcaption>Mean delay per flight, FCFS vs optimised dispatch.</figcaption></figure>
+</section>
+
+<section id="copilot" data-s>
+<h2>Copilot</h2>
+<p><b>Graph.</b> guard → agent ⇄ tools → verify. The guard refuses prompt injection, requests for live or real data ("yesterday's OTP at Delhi") and off-topic questions before any model call. The agent can call seven typed tools: <code>run_scenario</code>, <code>compare_scenarios</code>, <code>get_critical_path</code>, <code>sensitivity</code>, <code>optimize_bank</code>, <code>size_resources</code> and <code>explain_assumption</code>. Pydantic validates every argument, so an invalid scenario (three doors) comes back as a tool error the model must report.</p>
+<p><b>Faithfulness check.</b> The answer is split into sentences. For each number \(x\) shown with \(k\) decimals in a sentence that cites tools \(T\), it passes if</p>
+$$\exists\,v\in \text{evidence}(T):\ |x-v|\le \tfrac12\,10^{-k}\quad\text{or } x \text{ appears in the question}$$
+<p>Evidence is every number in the cited tool outputs, including numbers inside strings and dictionary keys. Labels such as "95% CI" and list markers are ignored, and mm:ss times are checked to the second. A failure triggers one repair round with the exact offending numbers. A second failure falls back to a deterministic template built from the same tool outputs. Only verified text is streamed to the UI.</p>
+<p><b>Providers.</b> One interface for Anthropic (<code>claude-opus-5-5</code>, adaptive thinking, server-side refusal fallback), OpenAI and Gemini via their official SDKs, plus a rule-based mock that needs no key. The mock is also the fallback composer.</p>
+<p><b>Evaluation.</b> {{ m.copilot_eval.mock.cases }} cases across scenario, compare, critical path, sensitivity, bank, sizing, assumption, invalid-parameter, adversarial, out-of-scope and no-data questions. Ground truth is computed by calling the tools, not written by hand. Mock: {{ m.copilot_eval.mock.passed }}/{{ m.copilot_eval.mock.cases }}, {{ m.copilot_eval.mock.faithfulness_fallbacks }} fallbacks. This is a development-set score (same author wrote the parser), and no LLM-provider score is claimed.</p>
+</section>
+
+<section id="assumptions" data-s>
+<h2>Top-10 assumptions (by P95 swing)</h2>
+<div class="scroll"><table>
+<thead><tr><th>Parameter</th><th>Confidence</th><th class="r">P95 swing</th><th class="r">Sobol ST</th><th>Source</th></tr></thead>
+<tbody>
+{{ "".join(f'<tr><td><code>{t["param"]}</code></td><td>{A[t["param"]].confidence.replace("_", " ")}</td><td class="r num">{f(t["swing_p95"])}</td><td class="r num">{next((f(s["ST"], 2) for s in m.mc.sobol.indices if s["param"] == t["param"]), "—")}</td><td class="muted" style="font-size:13px">{A[t["param"]].source}</td></tr>' for t in tor[:10]) }}
+</tbody></table></div>
+<p>Most of the top drivers are engineering estimates. That is the main argument for the validation plan: these are the first parameters to measure.</p>
+</section>
+
+<section id="decisions" data-s>
+<h2>Design decisions</h2>
+<div class="scroll"><table>
+<thead><tr><th>Decision</th><th>Alternatives</th><th>Why</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Phase-level DAG (travel, set-up, work, teardown)</td><td>Task-level Gantt; full agent model of the apron</td><td>Equipment conflicts happen in set-up and travel; matches how the AC draws GSE bars</td><td>More nodes; needed the same-spot rule</td></tr>
+<tr><td>Two engines on one network</td><td>DES only; vectorised only</td><td>Speed for Monte Carlo and Sobol; DES for dispatch and banks; equality test guards both</td><td>Two code paths to maintain</td></tr>
+<tr><td>Boarding as a fitted distribution inside the turn</td><td>Run the agent model in every turn</td><td>Agent model takes milliseconds a run, too slow for 10^5 turns; fit passes a KS check</td><td>Loses passenger-level correlation with other tasks</td></tr>
+<tr><td>Common random numbers + paired bootstrap</td><td>Independent runs, t-tests</td><td>Much tighter CIs on differences; quantiles need the bootstrap</td><td>Scenarios must share the sampling order</td></tr>
+<tr><td>CP-SAT deterministic mode</td><td>Wall-clock time limit</td><td>Reproducible plans, so every number in metrics.json can be regenerated</td><td>Not always the best plan in the time</td></tr>
+<tr><td>Policy chosen on a nominal run</td><td>Pick the best stochastic result</td><td>Avoids selecting on noise</td><td>May miss a policy that is better only under uncertainty</td></tr>
+<tr><td>Copilot numbers verified by code</td><td>Trust the model; LLM-as-judge</td><td>Hard guarantee, cheap, explainable; judge models can hallucinate too</td><td>Strict: a rounding slip triggers repair</td></tr>
+<tr><td>Docs rendered from metrics.json</td><td>Hand-written numbers</td><td>No stale or invented figures; check-docs fails the build</td><td>Templates are less pleasant to edit</td></tr>
+<tr><td>No component library in the UI</td><td>shadcn, Material</td><td>Dense operational look, full control of tokens and charts</td><td>More CSS written by hand</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="limits" data-s>
+<h2>Limitations and validation plan</h2>
+<ul>
+<li><b>No operational data.</b> Distributions beyond the AC planning values are estimates; the model is validated against a planning standard, not real turns.</li>
+<li><b>Crews bound to equipment.</b> No separate ramp-agent pool, so labour conflicts across aircraft are only partly captured.</li>
+<li><b>Remote-stand buses</b> are assumed staged on time; <b>late trucks</b> are modelled as extra positioning time.</li>
+<li><b>Boarding model</b> ranks strategies correctly, but overstates the differences between them.</li>
+<li><b>Bank</b>: the schedule is synthetic; sizing points have no CIs; optimised dispatch can hurt individual flights.</li>
+<li><b>Value figures</b> are scenario arithmetic on labelled inputs, with ranges, and are kept out of the resume bullets.</li>
+</ul>
+<p><b>Validation plan:</b> (1) pull milestone timestamps for several hundred turns at one station; (2) fit the top-ranked estimates and re-run; (3) back-test P50 and P95 by turn type and check calibration of the on-time probabilities; (4) run optimised dispatch in shadow mode for four weeks; (5) pilot dual-door boarding on remote stands and one extra loader, measured before and after.</p>
+</section>
+
+<section id="metrics" data-s>
+<h2>Metrics table</h2>
+<div class="scroll"><table>
+<thead><tr><th>Area</th><th>Metric</th><th class="r">Value</th></tr></thead>
+<tbody>
+<tr><td>Validation</td><td>Full servicing gap</td><td class="r num">{{ f(m.validation.airbus_full_servicing.gap_min, 2) }} min</td></tr>
+<tr><td>Validation</td><td>Outstation gap</td><td class="r num">{{ f(m.validation.airbus_outstation.gap_min, 2) }} min</td></tr>
+<tr><td>Baseline</td><td>Mean (95% CI)</td><td class="r num">{{ f(m.mc.baseline.mean, 2) }} ({{ ci(m.mc.baseline.mean_ci95, 2) }})</td></tr>
+<tr><td>Baseline</td><td>Std deviation</td><td class="r num">{{ f(m.mc.baseline.std, 2) }} min</td></tr>
+<tr><td>Baseline</td><td>P80</td><td class="r num">{{ f(m.mc.baseline.p80, 2) }} min</td></tr>
+<tr><td>Baseline</td><td>On time within 50 min</td><td class="r num">{{ pct(m.mc.baseline.p_on_time["50"], 1) }}</td></tr>
+<tr><td>Baseline</td><td>Most common critical chain share</td><td class="r num">{{ pct(m.mc.baseline.critical_path_modal.share, 1) }}</td></tr>
+{{ "".join(f'<tr><td>Change</td><td>{label(k)}: P95 saved</td><td class="r num">{f(c["p95_saved"], 2)} [{ci(c["p95_saved_ci95"], 2)}]</td></tr>' for k, c in sorted(comps.items(), key=lambda kv: -kv[1]["p95_saved"])) }}
+<tr><td>Boarding</td><td>Calibrated door headway</td><td class="r num">{{ m.boarding.calibrated_headway_s }} s</td></tr>
+<tr><td>Optimiser</td><td>Bank nominal delay FCFS / plan / priority</td><td class="r num">{{ f(bank.deterministic.fcfs.total_delay) }} / {{ f(bank.deterministic.plan.total_delay) }} / {{ f(bank.deterministic.priority.total_delay) }}</td></tr>
+<tr><td>Optimiser</td><td>Flights 15+ min late per bank</td><td class="r num">{{ f(cmpb.delayed15.mean_a, 2) }} → {{ f(cmpb.delayed15.mean_b, 2) }}</td></tr>
+<tr><td>Optimiser</td><td>Knees: loader / catering / bowser / cleaning</td><td class="r num">{{ m.optimizer.sizing.belt_loader.knee_units }} / {{ m.optimizer.sizing.catering_truck.knee_units }} / {{ m.optimizer.sizing.fuel_bowser.knee_units }} / {{ m.optimizer.sizing.cleaning_crew.knee_units }}</td></tr>
+<tr><td>Optimiser</td><td>Longest CP-SAT solve</td><td class="r num">{{ f(m.optimizer.solve_time_s.max, 1) }} s</td></tr>
+<tr><td>Performance</td><td>Vectorised / DES turns per second</td><td class="r num">{{ i(m.mc.throughput.vectorised_runs_per_s) }} / {{ i(m.mc.throughput.des_runs_per_s) }}</td></tr>
+<tr><td>Performance</td><td>API Monte Carlo, end to end</td><td class="r num">{{ i(m.api.endpoints.montecarlo_50k_end_to_end.runs_per_s) }} runs/s</td></tr>
+<tr><td>Copilot</td><td>Mock eval / unsupported numbers</td><td class="r num">{{ m.copilot_eval.mock.passed }}/{{ m.copilot_eval.mock.cases }} / {{ m.copilot_eval.mock.unsupported_numbers_in_final_answers }}</td></tr>
+<tr><td>Value (scenario)</td><td>Dual-door, per year</td><td class="r num">{{ cr(val.turn_time.dual_door.value_inr_per_year) }}</td></tr>
+<tr><td>Value (scenario)</td><td>Bank delay minutes avoided per station-year</td><td class="r num">{{ i(val.bank_dispatch.delay_min_avoided_per_station_year) }}</td></tr>
+</tbody></table></div>
+</section>

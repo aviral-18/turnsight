@@ -1,0 +1,45 @@
+<!-- GENERATED from docs/templates/leadership_memo.md.tmpl by scripts/render_docs.py; numbers from reports/metrics.json. -->
+# Memo: shorter, more reliable A321neo turns (simulation study)
+
+**To:** Head of Airport Operations; Head of Digital & Data Science
+**Re:** Where the turn loses time, what to change first, and how much ground equipment a bank needs
+**Basis:** TurnSight simulator, calibrated to the Airbus A321 AC servicing charts (replicas within {{ f(m.validation.airbus_full_servicing.gap_min, 1) }} min). All results are model outputs on stated assumptions, **not measured IndiGo data.**
+
+## Bottom line
+
+1. A {{ f(m.validation.baseline_deterministic.tat_min, 1) }}-minute planned turn has a P95 of **{{ f(m.mc.baseline.p95) }} min**; only {{ pct(m.mc.baseline.p_on_time["45"]) }} of turns finish inside 45 minutes. Boarding sits on the critical path in {{ pct(m.mc.baseline.criticality.BOARD) }} of runs.
+2. **Re-sequencing tasks does not help** (CP-SAT proves the standard sequence optimal). Time comes from doors, equipment and process.
+3. For a {{ len(bank.schedule) }}-turn bank, **a {{ bank.pools.belt_loader + 1 }}th belt loader with ordinary first-come-first-served dispatch** cuts bank delay by {{ f(sz["belt_loader"][bank.pools.belt_loader]["fcfs_delay"] - sz["belt_loader"][bank.pools.belt_loader + 1]["fcfs_delay"]) }} min per bank, {{ f((sz["belt_loader"][bank.pools.belt_loader]["fcfs_delay"] - sz["belt_loader"][bank.pools.belt_loader + 1]["fcfs_delay"]) / cmpb.total_delay.saved, 1) }}× what optimised dispatch achieves with the current {{ bank.pools.belt_loader }} ({{ f(cmpb.total_delay.saved) }} min).
+
+## Top three P95 reductions (paired runs, {{ i(m.mc.settings.mc_runs) }} turns each)
+
+| Change | P95 saved | 95% CI | On time ≤ 45 min | Cost class |
+|---|---|---|---|---|
+{{ "\n".join(f"| {label(k)} | {f(comps[k]['p95_saved'], 1)} min | {ci(comps[k]['p95_saved_ci95'])} | {pct(comps[k]['p_on_time_baseline']['45'])} → {pct(comps[k]['p_on_time_scenario']['45'])} | {cost(k)} |" for k in top3) }}
+
+The cheapest statistically reliable gain is outside-in boarding, a procedure change ({{ f(comps["outside_in"]["p95_saved"], 1) }} min, CI {{ ci(comps["outside_in"]["p95_saved_ci95"]) }}). All four changes together save {{ f(comps["all_combined"]["p95_saved"], 1) }} min, against {{ f(sum(comps[k]["p95_saved"] for k in ["dual_door", "plus_belt_loader", "fuel_with_pax", "faster_cleaning"]), 1) }} min if their separate gains were added. The combination is worth more than its parts because once one bottleneck is gone, the next change acts on the new critical path.
+
+## Ground equipment for a bank
+
+- **Belt loaders: add one (to {{ m.optimizer.sizing.belt_loader.knee_units }}).** Mean bank delay {{ f(sz["belt_loader"][bank.pools.belt_loader]["fcfs_delay"]) }} → {{ f(sz["belt_loader"][bank.pools.belt_loader + 1]["fcfs_delay"]) }} min. The extra loader pays for itself if a delay minute costs more than {{ inr(lstep[bank.pools.belt_loader]["breakeven_cost_per_delay_min_inr"]) }}; the breakeven does not depend on the cost-per-minute assumption.
+- **Cleaning crews: one of the {{ bank.pools.cleaning_crew }} is spare** (knee {{ m.optimizer.sizing.cleaning_crew.knee_units }}; removing it adds {{ f(sz["cleaning_crew"][bank.pools.cleaning_crew - 1]["fcfs_delay"] - sz["cleaning_crew"][bank.pools.cleaning_crew]["fcfs_delay"]) }} min per bank). {{ " ".join((f"{r.replace('_', ' ').capitalize()}s ({bank.pools[r]}) are at their knee." if bank.pools[r] >= m.optimizer.sizing[r].knee_units else f"{r.replace('_', ' ').capitalize()}s ({bank.pools[r]}) are below their knee ({m.optimizer.sizing[r].knee_units}): one more saves {f(sz[r][bank.pools[r]]['fcfs_delay'] - sz[r][bank.pools[r] + 1]['fcfs_delay'])} min per bank.") for r in ("catering_truck", "fuel_bowser")) }}
+- **Optimised dispatch** saves {{ f(cmpb.total_delay.saved) }} min per bank (CI {{ ci(cmpb.total_delay.saved_ci95) }}) and cuts flights 15+ min late from {{ f(cmpb.delayed15.mean_a, 1) }} to {{ f(cmpb.delayed15.mean_b, 1) }} per bank, but it moves delay onto some flights ({{ max(turn_delta, key=lambda t: t[1])[0] }} +{{ f(max(turn_delta, key=lambda t: t[1])[1]) }} min). Use it where equipment is tight, with a cap on per-flight delay, not as a substitute for the loader.
+
+## Value (scenario estimate, not an IndiGo figure)
+
+{{ val.label }}
+- Dual-door boarding, if scheduled ground time is set at P95 and {{ pct(val.inputs.biz_realisable_share) }} of freed minutes become extra flying on {{ i(val.inputs.biz_fleet_size) }} aircraft: **{{ cr(val.turn_time.dual_door.value_inr_per_year) }}/year** ({{ cr(val.turn_time_tornado_top_change.rows[0]["out_low"]) }} to {{ cr(val.turn_time_tornado_top_change.rows[0]["out_high"]) }} across the realisable-share range).
+- {{ bank.pools.belt_loader + 1 }}th loader at one hub station ({{ f(val.inputs.biz_banks_per_station_day, 0) }} banks/day): {{ i(lstep[bank.pools.belt_loader]["delay_min_avoided_per_station_year"]) }} delay minutes avoided per year.
+
+## Limitations
+
+The AC gives planning times, not distributions. {{ sum(1 for p in A.params.values() if p.confidence == "engineering_estimate") }} of {{ len(A.params) }} inputs are engineering estimates, and they dominate the risk: load factor, bags per passenger and the PRM rate move P95 most. The boarding model overstates the spread between strategies. The bank uses a synthetic schedule. The sizing figures are means of {{ bank.sizing_reps }} paired replications, without CIs.
+
+## Validation plan (8 weeks, one station)
+
+1. **Data:** pull several hundred turns of milestone timestamps (on/off blocks, door times, GSE telematics, boarding scans).
+2. **Calibrate** the ten highest-ranked estimates; re-run. Pass mark: predicted P50 and P95 within 2 min of actual, by turn type.
+3. **Shadow trial:** run optimised dispatch alongside live operations for one bank a day for four weeks; compare delay minutes.
+4. **Pilot:** dual-door boarding on remote stands, and a {{ bank.pools.belt_loader + 1 }}th loader at the station. Measure P95 before and after.
+
+**Decision requested:** approve the data pull and the 4-week shadow trial.

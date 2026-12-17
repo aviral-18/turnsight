@@ -1,0 +1,11 @@
+<!-- GENERATED from docs/templates/resume_bullets.md.tmpl by scripts/render_docs.py; every number is from reports/metrics.json. -->
+# Resume bullets — TurnSight
+
+**TurnSight: aircraft turnaround simulator and optimiser** (personal project; Python, OR-Tools, FastAPI, React/D3, LangGraph)
+
+- Built a discrete-event and vectorised Monte Carlo simulator of the A321neo ground turnaround from Airbus planning data. It reproduces the manufacturer's servicing charts to within {{ f(m.validation.airbus_full_servicing.gap_min, 2) }} min ({{ f(m.validation.airbus_full_servicing.tat_min, 2) }} vs {{ f(m.validation.airbus_full_servicing.airbus_trt_min, 0) }} min) and runs {{ i(m.mc.throughput.vectorised_runs_per_s) }} turns per second.
+- Quantified turn-time risk with paired Monte Carlo and Sobol sensitivity analysis: baseline P95 {{ f(m.mc.baseline.p95) }} min; dual-door boarding cuts it by {{ f(comps["dual_door"]["p95_saved"]) }} min (95% CI {{ ci(comps["dual_door"]["p95_saved_ci95"]) }}), and four combined changes by {{ f(comps["all_combined"]["p95_saved"]) }} min.
+- Modelled ground-equipment dispatch for a {{ len(bank.schedule) }}-flight bank as a CP-SAT routing problem. It cut bank delay by {{ f(cmpb.total_delay.pct) }}% and flights 15+ minutes late by {{ f(cmpb.delayed15.pct, 0) }}%. Sizing analysis showed one extra belt loader cuts delay by {{ f(100 * (sz["belt_loader"][bank.pools.belt_loader]["fcfs_delay"] - sz["belt_loader"][bank.pools.belt_loader + 1]["fcfs_delay"]) / sz["belt_loader"][bank.pools.belt_loader]["fcfs_delay"], 0) }}%.
+- Shipped a FastAPI + React decision tool with an LLM copilot whose answers are machine-checked: every number must trace to a cited simulator output ({{ m.copilot_eval.mock.unsupported_numbers_in_final_answers }} unsupported numbers across a {{ m.copilot_eval.mock.cases }}-question development eval).
+
+*Value figures are deliberately left out of the bullets: they depend on labelled scenario assumptions (see the leadership memo).*

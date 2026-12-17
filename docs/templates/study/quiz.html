@@ -1,0 +1,69 @@
+<section id="quiz" data-s class="quiz">
+<h2>Quiz</h2>
+<p>Answer out loud, then reveal and mark yourself. The score stays on this page only.</p>
+<p class="row"><span id="score" aria-live="polite"></span> <button type="button" class="btn" id="reset">Reset</button></p>
+
+<div class="q"><b>What is the baseline P95 turn time, and its CI?</b>
+<div class="a">{{ f(m.mc.baseline.p95) }} min, CI {{ ci(m.mc.baseline.p95_ci95, 2) }}, from {{ i(m.mc.settings.mc_runs) }} runs.</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>What share of baseline turns finish within the 45-minute target?</b>
+<div class="a">{{ pct(m.mc.baseline.p_on_time["45"]) }}. The nominal turn ({{ f(m.validation.baseline_deterministic.tat_min, 2) }} min) is inside the target; randomness pushes most runs past it.</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>Which single change cuts P95 the most, by how much?</b>
+<div class="a">{{ label(top3[0]) }}: {{ f(comps[top3[0]]["p95_saved"], 2) }} min, CI {{ ci(comps[top3[0]]["p95_saved_ci95"], 2) }}.</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>Why does dual-door save less at P95 than in boarding minutes?</b>
+<div class="a">Boarding leaves the critical path ({{ f(100 * comps["dual_door"]["criticality_change"]["BOARD"], 0) }} points of criticality) and the hold loading chain takes over.</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>Name the deterministic critical path of the baseline.</b>
+<div class="a">{{ " → ".join(m.validation.baseline_deterministic.critical_path) }}.</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>Why is the Monte Carlo median above the nominal turn time?</b>
+<div class="a">The finish is a max over parallel paths with right-skewed durations plus disruptions; the expected max exceeds the max of the nominal values. Gap: {{ f(m.mc.validation.lcc_baseline.median_minus_deterministic, 2) }} min.</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>Write the variance identity behind common random numbers.</b>
+<div class="a">\( \mathrm{Var}(A-B)=\mathrm{Var}A+\mathrm{Var}B-2\,\mathrm{Cov}(A,B) \); shared draws make the covariance large and positive.</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>Which input has the highest Sobol total index, and what is it?</b>
+<div class="a">{{ m.mc.sobol.indices[0]["param"] }}, ST = {{ f(m.mc.sobol.indices[0]["ST"], 2) }}. The tornado's top input is different: {{ tor[0]["param"] }} (P95 swing {{ f(tor[0]["swing_p95"], 2) }} min).</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>What did CP-SAT find for the single turn?</b>
+<div class="a">The standard sequence is already optimal (status {{ m.optimizer.rcpsp.baseline_1_loader_1_truck.status }}, {{ f(m.optimizer.rcpsp.baseline_1_loader_1_truck.optimal_tat) }} min with plan-mode set-up, saving {{ f(m.optimizer.rcpsp.baseline_1_loader_1_truck.saved) }}).</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>How much bank delay does optimised dispatch save with the current pools?</b>
+<div class="a">{{ f(cmpb.total_delay.saved) }} min a bank, CI {{ ci(cmpb.total_delay.saved_ci95) }} ({{ pct(cmpb.total_delay.pct / 100) }}); flights more than 15 minutes late fall by {{ pct(cmpb.delayed15.pct / 100) }}.</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>What does one more belt loader save per bank under FCFS?</b>
+<div class="a">{{ f(sz["belt_loader"][bank.pools.belt_loader]["fcfs_delay"] - sz["belt_loader"][bank.pools.belt_loader + 1]["fcfs_delay"]) }} min ({{ bank.pools.belt_loader }} → {{ bank.pools.belt_loader + 1 }} units); breakeven {{ inr(lstep[bank.pools.belt_loader]["breakeven_cost_per_delay_min_inr"]) }} per delay minute.</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>How was the boarding model calibrated?</b>
+<div class="a">One parameter, the door headway, set to {{ m.boarding.calibrated_headway_s }} s so random boarding at one door gives {{ f(A.v("boarding_rate_airbus"), 0) }} pax/min, the Airbus planning rate.</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>Rank the one-door boarding strategies, fastest first.</b>
+<div class="a">{{ ", ".join(k.split("|")[0].replace("_", " ") for k, v in sorted(m.boarding.results.items(), key=lambda kv: kv[1]["p50"]) if k.endswith("|1")) }}.</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>How does the copilot's faithfulness check decide a number is supported?</b>
+<div class="a">The number must match a value in a cited tool result within half a unit of its last digit; otherwise the answer falls back to a template.</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>What is the vectorised engine's throughput vs the DES?</b>
+<div class="a">{{ i(m.mc.throughput.vectorised_runs_per_s) }} vs {{ i(m.mc.throughput.des_runs_per_s) }} turns/s.</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+
+<div class="q"><b>Which value-model input dominates the dual-door value range?</b>
+<div class="a">{{ val.turn_time_tornado_top_change.rows[0]["param"] }}: {{ cr(val.turn_time_tornado_top_change.rows[0]["out_low"]) }} to {{ cr(val.turn_time_tornado_top_change.rows[0]["out_high"]) }} a year (scenario output).</div>
+<div class="row"><button type="button" class="btn show">Reveal</button><button type="button" class="btn" data-mark="1">Got it</button><button type="button" class="btn" data-mark="0">Missed</button></div></div>
+</section>

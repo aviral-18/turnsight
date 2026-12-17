@@ -1,0 +1,180 @@
+# Turnaround precedence graph — data, not code.
+#
+# A task has up to three phases:  setup (GSE positioning / door opening) -> work -> teardown (removal / closing)
+# Durations are either a parameter name from assumptions.yaml or a computed quantity prefixed with '@'
+# (computed in turnsight/network.py from scenario + sampled parameters).
+#
+#   setup_after : tasks whose WORK must be finished before setup may start   (default: none)
+#   after       : tasks whose WORK must be finished before work may start
+#   after_end   : tasks whose TEARDOWN must be finished before work may start
+#   when        : include task / edge only if all scenario fields match  (e.g. {doors: 2})
+#   bank_setup_after : extra setup predecessors in station-bank mode (shared equipment is called when the
+#                      cabin is empty instead of waiting positioned during deplaning)
+#
+# Source of the logic: AC §5-2-0 Fig 5-2-0-991-007-A01 (full servicing) and §5-3-0 Fig 5-3-0-991-004-A01 (outstation).
+#   - catering, cleaning and refuel (no pax on board) start after deplaning; boarding starts after catering,
+#     cleaning and refuel (critical path in Fig 5-2-0-991-007: deplaning -> catering 1R -> drive -> catering 4R -> boarding)
+#   - toilet servicing follows potable water servicing (Fig 5-2-0-991-007 bars)
+#   - cargo loading may start once outbound bags are at the aircraft
+#   - with fuel_with_pax=true, refuel may overlap deplaning/boarding but must end before doors close
+
+resources:
+  catering_truck: {label: "CATERING TRUCK", reposition: catering_drive_between_doors_min, shared: true}
+  belt_loader:    {label: "BELT LOADER",    reposition: loader_reposition_min,            shared: true}
+  fuel_bowser:    {label: "FUEL BOWSER",    reposition: null,                             shared: true}
+  cleaning_crew:  {label: "CLEANING CREW",  reposition: null,                             shared: true}
+  water_truck:    {label: "WATER TRUCK",    reposition: null,                             shared: false}
+  lav_truck:      {label: "LAV TRUCK",      reposition: null,                             shared: false}
+
+# Standard operating sequence: which unit does which task, in which order, for a given unit count.
+# (used for single-turn runs; the station-bank model replaces this with FCFS or an optimised plan)
+sop_lanes:
+  belt_loader:
+    1: [[UNLOAD_FWD, UNLOAD_AFT, LOAD_AFT, LOAD_FWD]]
+    2: [[UNLOAD_FWD, LOAD_FWD], [UNLOAD_AFT, LOAD_AFT]]
+    3: [[UNLOAD_FWD, LOAD_FWD], [UNLOAD_AFT], [LOAD_AFT]]
+    4: [[UNLOAD_FWD], [UNLOAD_AFT], [LOAD_AFT], [LOAD_FWD]]
+  catering_truck:
+    1: [[CAT_1R, CAT_4R]]
+    2: [[CAT_1R], [CAT_4R]]
+  fuel_bowser:   {1: [[FUEL]]}
+  cleaning_crew: {1: [[CLEAN]]}
+  water_truck:   {1: [[WATER]]}
+  lav_truck:     {1: [[LAV]]}
+
+tasks:
+  - {id: ON_BLOCKS,   label: "ON-BLOCKS",            kind: milestone}
+  - {id: CHOCKS_GPU,  label: "CHOCKS / GPU",         work: "@chocks_gpu",     after: [ON_BLOCKS]}
+  - {id: PAX_DOOR_1L, label: "PBB/STAIRS + DOOR 1L", work: pax_door_open_min, after: [ON_BLOCKS], location: "1L"}
+  - {id: PAX_DOOR_4L, label: "STAIRS + DOOR 4L",     work: pax_door_open_min, after: [ON_BLOCKS], location: "4L", when: {doors: 2}}
+  - {id: DEBOARD_1L,  label: "DEBOARDING 1L",        work: "@deboard_1L",     after: [PAX_DOOR_1L], location: "1L"}
+  - {id: DEBOARD_4L,  label: "DEBOARDING 4L",        work: "@deboard_4L",     after: [PAX_DOOR_4L], location: "4L", when: {doors: 2}}
+  - {id: DEBOARD_DONE, label: "CABIN EMPTY",         kind: milestone,         after: [DEBOARD_1L, {task: DEBOARD_4L, when: {doors: 2}}]}
+  - {id: BAGS_READY,  label: "OUTBOUND BAGS AT A/C", work: "@bags_ready",     after: [ON_BLOCKS], kind: external}
+
+  - id: CLEAN
+    label: "CABIN CLEANING"
+    resource: cleaning_crew
+    location: cabin
+    setup_after: [DEBOARD_DONE]
+    work: "@clean"
+    after: [DEBOARD_DONE]
+
+  - id: CAT_1R
+    label: "CATERING 1R"
+    resource: catering_truck
+    location: "1R"
+    setup: "@cat_setup"
+    setup_after: [PAX_DOOR_1L]
+    bank_setup_after: [DEBOARD_DONE]
+    work: "@cat_1r"
+    after: [DEBOARD_DONE]
+    teardown: catering_close_remove_min
+    when: {cat_1r: true}
+
+  - id: CAT_4R
+    label: "CATERING 4R"
+    resource: catering_truck
+    location: "4R"
+    setup: "@cat_setup"
+    setup_after: [PAX_DOOR_1L]
+    bank_setup_after: [DEBOARD_DONE]
+    work: "@cat_4r"
+    after: [DEBOARD_DONE]
+    teardown: catering_close_remove_min
+    when: {cat_4r: true}
+
+  - id: FUEL
+    label: "REFUELLING"
+    resource: fuel_bowser
+    location: wing_R
+    setup: "@fuel_setup"
+    setup_after: [CHOCKS_GPU]
+    bank_setup_after: [{task: DEBOARD_DONE, when: {fuel_with_pax: false}}]
+    work: "@fuel"
+    after: [{task: DEBOARD_DONE, when: {fuel_with_pax: false}}]
+    teardown: fuel_pos_connect_min
+    when: {fuel: true}
+
+  - id: WATER
+    label: "POTABLE WATER"
+    resource: water_truck
+    location: aft_L
+    setup: water_pos_min
+    setup_after: [CHOCKS_GPU]
+    work: water_service_min
+    teardown: water_remove_min
+    when: {water_lav: true}
+
+  - id: LAV
+    label: "TOILET SERVICE"
+    resource: lav_truck
+    location: tail
+    setup: lav_pos_min
+    setup_after: [{task: WATER, end: true}]
+    work: lav_service_min
+    teardown: lav_remove_min
+    when: {water_lav: true}
+
+  - id: UNLOAD_FWD
+    label: "UNLOAD FWD HOLD"
+    resource: belt_loader
+    location: fwd_hold
+    setup: hold_open_pos_min
+    setup_after: [CHOCKS_GPU]
+    work: "@unload_fwd"
+    teardown: hold_close_remove_min
+
+  - id: UNLOAD_AFT
+    label: "UNLOAD AFT HOLD"
+    resource: belt_loader
+    location: aft_hold
+    setup: hold_open_pos_min
+    setup_after: [CHOCKS_GPU]
+    work: "@unload_aft"
+    teardown: hold_close_remove_min
+
+  - id: LOAD_FWD
+    label: "LOAD FWD HOLD"
+    resource: belt_loader
+    location: fwd_hold
+    setup: hold_open_pos_min
+    setup_after: [{task: UNLOAD_FWD, end: true}, BAGS_READY]
+    work: "@load_fwd"
+    teardown: hold_close_remove_min
+
+  - id: LOAD_AFT
+    label: "LOAD AFT HOLD"
+    resource: belt_loader
+    location: aft_hold
+    setup: hold_open_pos_min
+    setup_after: [{task: UNLOAD_AFT, end: true}, BAGS_READY]
+    work: "@load_aft"
+    teardown: hold_close_remove_min
+
+  - id: BOARD
+    label: "BOARDING"
+    work: "@board"
+    location: "1L"
+    after:
+      - DEBOARD_DONE
+      - {task: CAT_1R, when: {cat_1r: true}}
+      - {task: CAT_4R, when: {cat_4r: true}}
+      - CLEAN   # listed after catering: on exact ties the 'available-time' cleaning is not reported as critical
+      - {task: FUEL, when: {fuel: true, fuel_with_pax: false}}
+
+  - {id: LPS_HEADCOUNT, label: "LPS + HEADCOUNT", work: lps_headcount_min, after: [BOARD], location: "1L"}
+
+  - id: LOADSHEET
+    label: "FINAL LOAD SHEET"
+    work: "@loadsheet"
+    after: [BOARD, LOAD_FWD, LOAD_AFT]
+
+  - id: DOORS_CLOSED
+    label: "DOORS CLOSED + PBB/STAIRS OFF"
+    work: pax_door_close_min
+    location: "1L"
+    after: [LPS_HEADCOUNT, LOADSHEET, {task: FUEL, end: true, when: {fuel: true, fuel_with_pax: true}}]
+
+  # OFF-BLOCKS waits for DOORS_CLOSED and for every GSE teardown (added automatically by the network builder)
+  - {id: OFF_BLOCKS, label: "OFF-BLOCKS", kind: milestone, after: [DOORS_CLOSED]}

@@ -1,0 +1,264 @@
+## GenAI copilot
+Q: What does the copilot do, and why not just let the LLM answer?
+A: It answers questions like "what if we add a belt loader?" by calling the simulator through tools: run a scenario, compare, get sensitivity, explain the critical path, read an assumption. The LLM chooses tools and writes prose; the numbers come from tool results. An LLM answering from its weights would invent plausible but wrong turn times.
+X: Which framework? -- LangGraph: guard → agent ⇄ tools → verify, with a template fallback.
+X: Why a graph rather than a single prompt? -- Each step can be tested on its own, and verification is a node the model can't skip.
+T: Don't describe it as a chatbot over documents; it is tool use over a simulator.
+
+Q: How do you stop the copilot from inventing numbers?
+A: A verify node extracts every number from the draft answer and checks that it matches a number in the tool results it cites, within rounding (half a unit of the last digit). If any number is unsupported, the answer is replaced by a template built from the tool output. On the {{ m.copilot_eval.mock.cases }}-case eval: {{ m.copilot_eval.mock.unsupported_numbers_in_final_answers }} unsupported numbers in final answers and {{ m.copilot_eval.mock.faithfulness_fallbacks }} fallbacks.
+X: What numbers are exempt? -- Small counting words and numbers in the user's question (for example the scenario they asked about).
+X: What about derived numbers, like a difference? -- The compare tool returns differences, so the model never has to calculate; a calculated number would fail the check and fall back.
+T: "The prompt tells it not to make up numbers" is not a control.
+
+Q: The eval scores are from a mock. Isn't that cheating?
+A: The mock is a deterministic rule-based planner that exercises the whole pipeline: guard, tool calls, verification, templates and the API. Its score tests the plumbing and the checks, not an LLM's reasoning. I report it as such and did not run a real-model eval without a key. The same eval runs with a real provider by setting one variable.
+X: What would you expect from a real model? -- Higher fluency, some faithfulness fallbacks, and failures on ambiguous scenario mapping; those are what the eval categories measure.
+T: Never present the mock score as model accuracy.
+
+Q: How do you handle prompt injection?
+A: A guard node checks inputs for out-of-scope requests and injection patterns before the model sees them. Tool outputs are data, not instructions. Tools validate arguments against the same schemas as the API, and no tool can write files or call the network. The worst case is a refused or templated answer.
+X: What if a tool result contained instructions? -- Results are structured numbers from our own simulator; no free text from users reaches tool output.
+T: A regex guard alone isn't sufficient; the real control is least privilege on the tools.
+
+Q: What is in the eval set?
+A: {{ m.copilot_eval.mock.cases }} cases across {{ len(m.copilot_eval.mock.by_category) }} categories, including scenarios, comparisons, sensitivity, sizing, bank questions, invalid parameters, missing data, out-of-scope and adversarial prompts. Each case checks the tool chosen, its arguments, required mentions, forbidden content, refusals and numeric faithfulness.
+X: How did you build it? -- Written by hand from the questions a station manager would ask, plus adversarial variants; expected values come from the simulator, not hand-typed.
+T: Don't call a small hand-made set a benchmark; it's a regression suite.
+
+Q: How would you choose between LLM providers?
+A: Run the same eval on each: pass rate by category, faithfulness fallbacks, latency P95 and cost per answer. The provider is a configuration switch (mock, Anthropic, OpenAI, Gemini). For this use, tool-calling reliability matters more than writing style.
+X: What about data residency? -- Ops data may need a region-bound deployment or a self-hosted model; the abstraction makes that a swap.
+T: Don't pick a provider by reputation; pick by measured eval results.
+
+Q: What is the latency of a copilot answer?
+A: With the mock, the median is {{ f(m.copilot_eval.mock.latency_ms.p50) }} ms; the slow cases run a Monte Carlo or the bank optimiser. With a real model, add one or two model calls per tool round. The UI streams the trace over SSE so users see progress.
+X: How would you cut latency? -- Cache tool results by scenario hash, pre-compute common scenarios, and use a smaller model for routing.
+T: Don't quote mock latency as production latency.
+
+Q: Why show the tool trace to the user?
+A: Trust and audit. Each number links to the tool call that produced it ([T1], [T2]), and the user can open the same scenario in the simulator. An ops manager can check the evidence rather than trust prose.
+X: Does that overwhelm non-technical users? -- The trace is collapsed by default; citations are small buttons.
+T: Explainability isn't the same as showing raw JSON.
+
+Q: When does the copilot refuse?
+A: Out-of-scope questions (not about turnarounds), requests for real IndiGo figures it doesn't have, invalid parameters, and injection attempts. It says what it can do instead.
+X: How do you test refusals? -- Dedicated eval categories check both that it refuses and that it doesn't refuse valid questions.
+T: Over-refusal is also a failure; measure both.
+
+Q: What would a RAG layer add?
+A: Answers about procedures (SOPs, the AC manual text) with citations to the source paragraph. I didn't add it because the value here is in numbers from the simulator, and the AC is copyrighted.
+X: How would you evaluate RAG? -- Retrieval recall on labelled questions, citation accuracy, and answer faithfulness to the retrieved passage.
+T: Don't add RAG by reflex.
+
+Q: What are the risks of deploying the copilot in operations?
+A: Users over-trusting it, questions outside the model's validity (for example a different aircraft type), stale calibration, and cost. Controls: visible assumptions and confidence labels, scope refusals, a versioned model with calibration date in every answer, and logging for audit.
+X: Who is accountable for a decision made with it? -- The human planner; the copilot is decision support.
+T: Don't claim the copilot makes decisions.
+
+## Backend
+Q: Describe the API design.
+A: FastAPI with Pydantic schemas: simulate, Monte Carlo (job plus SSE progress), compare, sensitivity, optimise turn and bank, sizing, boarding and the copilot chat. Heavy jobs run in a process pool; results are cached by a hash of the request. Invalid inputs return `422` with field-level errors.
+X: Why SSE rather than WebSockets? -- One-way progress is all that's needed; SSE works over plain HTTP, through proxies, and reconnects automatically.
+X: Why a process pool? -- NumPy releases the GIL in places but SimPy and CP-SAT setup are Python-heavy; processes give real parallelism.
+T: Don't say "async makes CPU work faster".
+
+Q: How fast is the API?
+A: A 50k-run Monte Carlo completes end to end in {{ i(m.api.endpoints.montecarlo_50k_end_to_end.client_ms) }} ms ({{ i(m.api.endpoints.montecarlo_50k_end_to_end.runs_per_s) }} runs/s) on one machine, and a cached repeat takes {{ f(m.api.endpoints.montecarlo_cached.client_ms) }} ms. Bank optimisation is the slow call at about {{ f(m.api.endpoints.optimize_bank.client_ms / 1000, 0) }} s.
+X: How would you make bank optimisation interactive? -- Pre-compute common pool sizes, warm-start from the last plan, and return the FCFS plan first, then improve.
+T: These are local smoke-test numbers, not load-test results.
+
+Q: How is caching done and what could go wrong?
+A: The key is a hash of the canonical request (scenario, runs, seed, targets). Same inputs, same result, because everything is seeded. Risks: stale results after a model or config change, so the code and config version should be part of the key; and memory growth, so use an LRU or an external cache.
+X: Is it safe across workers? -- In-process per worker today; Redis would share it.
+T: Caching non-deterministic results is a bug; that's why seeds matter.
+
+Q: How would you deploy it?
+A: Docker images for API and web; docker-compose locally; a container service (for example Cloud Run, ECS or Azure Container Apps) in the cloud, with the LLM key as a secret. The web build is static and can sit behind a CDN.
+X: What about scaling Monte Carlo? -- Horizontal scaling of API containers; for very large studies, a job queue and workers.
+T: Don't forget secrets management and auth.
+
+Q: How did you test the backend?
+A: Pytest for the model (engine equivalence, validation against the Airbus charts, statistics helpers, value model, guard and faithfulness checks) and a smoke script that calls every endpoint and records status and timing in metrics.json.
+X: What's missing? -- Load tests and contract tests between front end and API.
+T: Smoke tests are not load tests.
+
+Q: How do you validate inputs to the simulator?
+A: Pydantic models with ranges from the assumption register (for example load factor between 0 and 1, pools at least one unit), and the scenario builder rejects unknown parameters. The copilot's tools use the same validation.
+X: Why share validation? -- One source of truth; the copilot can't do what the UI can't.
+T: Client-side validation alone is not validation.
+
+Q: How do you version the model and its assumptions?
+A: Assumptions live in one YAML register with source and confidence; metrics.json records settings and seeds; scenario keys are hashes. In production, I'd tag each model release and store the version with every result and copilot answer.
+X: How would a planner know results changed? -- A changelog of assumption updates, with the impact on headline metrics re-run automatically.
+T: Changing an assumption silently is how trust is lost.
+
+Q: Why Python for the backend?
+A: The modelling stack is Python (NumPy, SimPy, OR-Tools, SALib, LangGraph), and FastAPI is fast enough with the heavy work in NumPy and C++ solvers. A second language would add a boundary without benefit.
+X: When would you rewrite in another language? -- If the DES became the bottleneck at hub scale; then Rust or C++ for the engine behind the same API.
+T: Don't claim Python is slow without saying where the time goes.
+
+## Frontend
+Q: What were your design principles for the UI?
+A: An ops tool, not a marketing site: IBM Plex with tabular numbers, a warm off-white or graphite base, one accent colour, colour-blind-safe status colours with text labels, thin rules, small radii, and keyboard shortcuts. Every chart title states the takeaway and has a source note.
+X: Why tabular numbers? -- Columns of minutes line up, so comparisons are read at a glance.
+T: Don't say "clean and modern"; name the decisions.
+
+Q: Why D3 without a component library?
+A: The charts are specific (Gantt with phases, apron map, bank Gantt, tornado, CDF overlay), and D3 gives full control over marks, labels and accessibility. The UI kit is small enough to write by hand, and the bundle stays at about a third of a megabyte.
+X: When would you use a chart library? -- For standard dashboards with many common charts and less custom layout.
+T: Hand-rolling everything has a maintenance cost; acknowledge it.
+
+Q: How did you make the colours accessible?
+A: Status colours checked with a palette validator for lightness, chroma and colour-vision-deficiency separation in both themes; status is never colour alone (chips carry ON TIME, AT RISK, LATE text). Dark mode has its own selected steps rather than an automatic inversion.
+X: What failed and how did you fix it? -- The dark-mode status colours failed the lightness band; I re-stepped them and re-ran the check.
+T: "I used a colour-blind palette" without a check is not evidence.
+
+Q: What makes a chart title good?
+A: It states the conclusion the chart supports, computed from the data: for example, which task is critical most often, or which change cuts P95 most. The axis says what is measured; the footnote says where the data comes from.
+X: What if the data doesn't support a takeaway? -- Then the title says so ("no change is significant").
+T: A title like "Tornado chart" wastes the most-read text on the page.
+
+Q: How does the UI handle long-running jobs?
+A: SSE progress bars for Monte Carlo and the copilot trace; designed loading, empty and error states on every screen; the last result stays visible while a new one runs.
+X: What if the API is down? -- A status chip in the header, and screens show a retry state instead of a blank page.
+T: Spinners without progress or error handling are not "designed states".
+
+Q: What keyboard shortcuts did you add and why?
+A: Space to play the turn, arrows to step, slash to focus search, c for the copilot, digits for tabs, t for theme. Planners repeat the same actions many times; shortcuts make the tool faster to use and help keyboard-only users.
+X: How do users discover them? -- Hints in the footer and on buttons.
+T: Shortcuts must not hijack typing in inputs.
+
+Q: How did you test the front end?
+A: TypeScript strict checks, a production build, and a Playwright script that opens every screen in both themes, waits for real data, takes screenshots and fails on any console error.
+X: What would you add? -- Component tests for the formatting helpers and visual regression on the screenshots.
+T: Screenshots are only a test if something fails when they change.
+
+## Airline business
+Q: Why does turnaround time matter for a low-cost carrier?
+A: LCC economics depend on aircraft utilisation: short sectors, many turns a day. A few minutes saved per turn, across a fleet and many turns, adds up to aircraft time that can fly more sectors or protect on-time performance. Turn variability also propagates: a late turn early in the day delays every later rotation of that aircraft.
+X: Is shorter always better? -- No. Scheduled ground time trades utilisation against robustness; the right target depends on the P95, not the mean.
+T: Don't promise extra sectors; schedules are built in slots, and minutes only become sectors when they accumulate.
+
+Q: How did you estimate business value, and how much should we believe it?
+A: As a labelled scenario, not a saving. Minutes saved at P95 × turns a day × fleet × days give aircraft time; a realisable share ({{ pct(val.inputs.biz_realisable_share) }}) of that, divided by block plus ground time, gives extra sectors; times a contribution per sector. Every input is in the register with a range, and a tornado shows that the realisable share dominates. Dual-door comes out at {{ cr(val.turn_time.dual_door.value_inr_per_year) }} a year under these inputs.
+X: Which input would you verify first? -- The realisable share: how much freed time a scheduler can actually use.
+X: Why use P95 savings? -- Scheduled ground time is set against the tail; mean savings would overstate the buffer reduction.
+T: Never call it an IndiGo saving; it's what the model gives under stated inputs.
+
+Q: What is on-time performance and how does a turn affect it?
+A: OTP is usually the share of flights departing (or arriving) within 15 minutes of schedule. A turn that overruns its scheduled ground time causes a departure delay; in the bank model, the late-flight count is flights more than 15 minutes late. Optimised dispatch cuts that count by {{ pct(cmpb.delayed15.pct / 100) }}.
+X: What is reactionary delay? -- Delay caused by a late inbound aircraft or crew; it often dominates total delay minutes.
+T: OTP definitions differ (0, 5, 15 minutes); state which you use.
+
+Q: What is a bank and why does it stress ground resources?
+A: A wave of arrivals and departures in a short window, so connections work at a hub. Many aircraft need the same belt loaders, catering trucks and bowsers at once. In the model, {{ len(bank.schedule) }} turns in a {{ f(A.v("bank_window_min"), 0) }}-minute window share the station's pools.
+X: Does IndiGo run banks? -- It runs high-frequency schedules with peaks at metro airports; I modelled a generic bank, not its schedule.
+T: Don't claim knowledge of an airline's network you don't have.
+
+Q: Why might an airline not adopt dual-door boarding?
+A: It needs a remote stand or a stand built for it, stairs and buses, more staff, and it depends on weather and passenger mobility. Some airlines already do it at remote stands. The model gives the time benefit; the decision needs the cost and the stand allocation.
+X: What could the model add? -- Bus logistics and stand assignment; today the bus lag is a single parameter.
+T: Don't recommend it without the operational costs.
+
+Q: What does fuelling with passengers on board change?
+A: It removes the rule that fuelling must finish before boarding, under safety conditions (fire services notified, doors and exits manned). In the model it barely helps ({{ f(comps["fuel_with_pax"]["p95_saved"], 2) }} min at P95) because fuelling is rarely critical: {{ pct(m.mc.baseline.criticality.FUEL, 1) }} of runs.
+X: When would it help? -- Long sectors with large uplifts, where fuelling stretches into the boarding window.
+T: It is a regulated procedure, not a free choice.
+
+Q: How would you sell this to a station manager?
+A: Start with their pain: which turns go late and why. Show the criticality chart for their station, then one cheap change with its CI, then the equipment question with a breakeven. Offer a trial on one bank with the validation plan.
+X: What if they say "we already know this"? -- Ask which change they'd fund first and why; the model quantifies the trade-off they're making by intuition.
+T: Don't lead with algorithms.
+
+Q: What data would you need from the airline?
+A: Milestone timestamps per turn (on-blocks, door open, catering, fuel, boarding start and end, off-blocks), GSE allocation and telematics, boarding scans, passenger and bag counts, and delay codes. A few weeks of one station is enough to start.
+X: What is the biggest data quality risk? -- Manually entered milestones (rounded or logged late); telematics and scans are better.
+T: Don't ask for "all the data".
+
+Q: How do IATA delay codes relate to this model?
+A: Codes classify the cause of a delay (for example ground handling, fuelling, catering, late inbound). They would validate the model's criticality: if catering is critical in many simulated runs, catering codes should show up in real delays at that station.
+X: What is the limitation of delay codes? -- One primary code per delay, often chosen under time pressure; they understate shared causes.
+T: Delay codes are evidence, not ground truth.
+
+Q: Why per-station analysis rather than network-wide?
+A: Ground resources, stands and procedures differ by station; a single average hides which station needs a loader and which needs a process fix. The tool runs per scenario, so each station gets its own pools and schedule.
+X: When is network-wide needed? -- For delay propagation and fleet decisions; that would combine station turn models with the rotation plan.
+T: Don't generalise one station's knee to the network.
+
+## Behavioural
+Q: Tell me about a time you had to change your approach mid-project.
+A: Situation: my optimiser's bank results changed by more than 20 minutes between identical runs. Task: every number had to be reproducible. Action: I found that the wall-clock time limit made CP-SAT's answer depend on machine load, so I switched to a deterministic work budget and fixed the search settings, then re-ran everything. Result: identical plans on every run, and a rule that no number enters a document unless code regenerates it.
+X: What did it cost? -- A slightly worse plan on lucky runs, and a re-run of the pipeline.
+T: Make the action yours ("I"), and quantify the result.
+
+Q: Tell me about a time your results contradicted your expectations.
+A: I expected the optimised bank plan to beat FCFS everywhere. Under randomness it was worse at large loader pools, because a fixed order makes a unit wait for a late job. Instead of hiding it, I added a policy choice made on a nominal run, reported the gap, and the headline became "one more loader beats smarter dispatch".
+X: How did you check it wasn't a bug? -- The deterministic plan matched the solver's objective, and the gap only appeared with variability.
+T: Don't frame it as a failure; frame what you learned.
+
+Q: How do you handle a stakeholder who disagrees with your model?
+A: Find the assumption behind the disagreement, show its source and confidence, and run their value in the tool live. If their number changes the decision, we need data; if not, we can move on. The sensitivity analysis says which disagreements matter.
+X: What if they are senior and insistent? -- Agree on a test: a one-bank trial with a pre-agreed metric.
+T: Don't "win the argument"; make it about evidence.
+
+Q: Tell me about a time you simplified something.
+A: The boarding agent model was too slow to run inside every turn. I fitted a lognormal per strategy and door count, checked it with a KS test, and used that in the turn engine. Same behaviour in the tail, thousands of times faster, and the agent model is still used where detail matters.
+X: How did you know it was safe? -- The fit check and comparing turn P95 with both methods on a sample.
+T: Show you measured the loss of detail.
+
+Q: How do you prioritise when everything seems important?
+A: By decision impact and dependency. In this project I built the engine and its validation first (everything depends on it), then statistics (credibility), then the optimiser and UI. Features that didn't change a decision (detailed bus logistics) were cut and logged.
+X: What did you cut that you regret? -- Real-data calibration; no data was available, so it is the first item of the plan.
+T: "I work harder" is not prioritisation.
+
+Q: Describe working with ambiguous requirements.
+A: The brief asked for business value without real cost data. I made every value input an explicit, ranged assumption with a source, labelled outputs as scenarios, and showed which input dominates. The ambiguity became a sensitivity question rather than a guess.
+X: Would you ask the stakeholder instead? -- Yes, in a real setting, with the tornado showing which one number to ask for.
+T: Don't invent precision to cover ambiguity.
+
+Q: Tell me about a mistake you made.
+A: Early on, my baseline metrics were stale: the validation table showed an old turn time after I changed the model. I caught it because a consistency check compared outputs. I then made documents render from metrics.json with a check that fails if a document is stale.
+X: What did you learn? -- Prevent errors with a mechanism, not with care.
+T: Pick a real mistake with a lesson, not a disguised strength.
+
+Q: How would you lead a team building this for real?
+A: Split by interface: model and calibration, data pipeline, product (API, UI, copilot). Agree on the assumption register and metrics contract first. Ship a single-station pilot early, with ops people in the loop weekly. Measure success by decisions changed and turns improved, not features shipped.
+X: How would you get ops buy-in? -- Embed with a station team, start with their pain point, and give them credit for the improvements.
+T: Leadership answers need people, not just architecture.
+
+## Curveballs
+Q: If you had to delete half the code, what would you keep?
+A: The engine, the assumption register, the Monte Carlo with paired CIs and the docs pipeline. They answer the core question with evidence. The bank optimiser and copilot add value but sit on top.
+X: Why keep the docs pipeline? -- It is what guarantees every published number is real.
+T: Don't say "nothing can be cut".
+
+Q: What's the weakest part of the project?
+A: Calibration: most durations and probabilities are engineering estimates checked against Airbus charts, not fitted to real turns. The sensitivity analysis says which of them matter, so it is clear what to measure first.
+X: How weak? -- The ranking of changes is fairly robust (it depends on structure); the absolute minutes are less so.
+T: Answer directly; don't turn a weakness question into a strength.
+
+Q: Could a simple spreadsheet do this?
+A: For the deterministic critical path, yes. Not for the tail: P95 depends on maxima of random parallel paths, shared equipment and disruptions, which need simulation; and not for bank dispatch and sizing. A spreadsheet would give the {{ f(m.validation.baseline_deterministic.tat_min, 1) }}-minute answer and miss the {{ f(m.mc.baseline.p95, 1) }}-minute reality.
+X: Would a spreadsheet be useful as well? -- Yes, as a front end for planners to enter scenarios.
+T: Don't dismiss spreadsheets; explain what they can't do.
+
+Q: What if the Airbus charts are not representative of IndiGo's operation?
+A: Likely in places: procedures, staffing and equipment differ. The charts are the public, consistent starting point. Each duration is a parameter in the register, so calibration replaces them with station data without changing the code.
+X: Which would differ most? -- Cleaning (LCC quick-clean vs full), boarding (bus gates, family groups), and bag loading rates.
+T: Don't present the Airbus chart as IndiGo's operation.
+
+Q: Explain your project to a ten-year-old.
+A: When a plane lands, lots of people have to do jobs before it can fly again: let passengers off, clean, add food and fuel, load bags, let new passengers on. Some jobs can happen at the same time and some must wait. I built a computer game of that, played it thousands of times with different luck, and found which changes make the plane ready on time most often.
+X: What's the most surprising thing? -- Getting people on and off the plane matters more than the trucks around it.
+T: Keep it short; don't drift into jargon.
+
+Q: What would you do in your first three months in the program?
+A: Learn the operation first-hand at a station, find one decision where better analysis changes the outcome, build the smallest tool that supports it with real data, and measure the impact. TurnSight is a template for that loop, not the product.
+X: What if no data is available? -- Start with a manual time study on a few turns; it's enough to calibrate the top-ranked parameters.
+T: Don't promise to deploy your project on day one.
+
+Q: Why should anyone trust a model one person built in a short time?
+A: They shouldn't trust it blindly, and the project is built so they don't have to. Every assumption has a source and confidence label, every published number is regenerated by code, the engine reproduces the Airbus charts, the statistics show their uncertainty, and the validation plan says how to test it against real turns before any money is spent.
+X: What would make you stop trusting it? -- Predicted P95s that miss real ones by more than the CI, or critical tasks that don't match delay codes.
+T: Don't get defensive; point to the checks.

@@ -1,0 +1,265 @@
+## Project
+Q: Walk me through TurnSight in two minutes.
+A: It simulates and optimises the ground turnaround of an A321neo. I rebuilt the task network from Airbus's servicing charts, which it reproduces within {{ f(m.validation.airbus_full_servicing.gap_min, 1) }} min. I added uncertainty through Monte Carlo, ranked improvements with paired confidence intervals, and used CP-SAT for single turns and a {{ len(bank.schedule) }}-flight bank. It is wrapped in an API, a web app and a copilot that cannot state unverified numbers. Headline: baseline P95 {{ f(m.mc.baseline.p95) }} min; dual-door boarding saves {{ f(comps["dual_door"]["p95_saved"]) }} min; for a busy bank, one more belt loader beats smarter dispatch.
+X: What would you do next? -- Connect real milestone data and calibrate the top-ranked estimates; that is the validation plan in the memo.
+X: What was hardest? -- Making the optimiser's results reproducible and honest: deterministic CP-SAT, and choosing the dispatch policy on a nominal run so I wasn't picking noise.
+T: Don't lead with the tech stack. Lead with the problem (tail risk at the gate) and one result.
+
+Q: Why focus on P95 rather than the average turn time?
+A: Schedules absorb the average; delays come from the tail. With a baseline mean of {{ f(m.mc.baseline.mean) }} and a P95 of {{ f(m.mc.baseline.p95) }} min, a schedule built on the mean is late on a large share of turns. P95 says how much buffer you need for nineteen turns in twenty, and changes that cut the tail are worth more than their effect on the mean suggests.
+X: Is P95 the right percentile? -- It depends on the cost of a late departure vs the cost of idle ground time; P80 or P90 are reasonable planning choices. The tool reports the full distribution and on-time probabilities at several targets.
+X: Can a change cut the mean but not the P95? -- Yes. Cleaning crew 4 to 6 barely moves either, because cleaning is rarely critical; P50 and P95 savings differ for most changes.
+T: Saying "P95 means 95% of turns take this long" is wrong: 95% take this long or less.
+
+Q: How do you know the model is right?
+A: Three layers. Verification: unit tests, and the two engines agree exactly on the standard sequence. Validation against a standard: the Airbus full-servicing and outstation charts are reproduced within {{ f(m.validation.airbus_full_servicing.gap_min, 2) }} and {{ f(m.validation.airbus_outstation.gap_min, 2) }} min, with the same critical path. External checks: the boarding model ranks strategies like a published experiment. What I can't claim is validation against real turns; that is the first step of the plan.
+X: Isn't matching the chart circular, if you took durations from it? -- Partly. The durations come from the chart, but the timing of the whole turn emerges from the precedence logic, the equipment sharing and the same-spot rule. If those were wrong, the total and the critical path would not match.
+X: What would falsify the model? -- Real P95s outside the predicted CI by more than a couple of minutes for a turn type, or the wrong tasks showing up as critical.
+T: Don't call it "validated" without saying against what.
+
+Q: What is the single most important finding?
+A: Time comes from resources and process, not re-sequencing. CP-SAT proves the standard task order optimal for a single turn. In the bank, one more belt loader with plain FCFS dispatch saves {{ f(sz["belt_loader"][bank.pools.belt_loader]["fcfs_delay"] - sz["belt_loader"][bank.pools.belt_loader + 1]["fcfs_delay"]) }} min per bank, against {{ f(cmpb.total_delay.saved) }} for optimised dispatch with the current pool.
+X: So optimisation was pointless? -- No. It proved the sequence can't be improved, which redirects effort. And it matters where pools are tight: with {{ min(sz["belt_loader"]) }} loaders, optimised dispatch cuts bank delay from {{ f(sz["belt_loader"][min(sz["belt_loader"])]["fcfs_delay"], 0) }} to {{ f(sz["belt_loader"][min(sz["belt_loader"])]["opt_delay"], 0) }} min.
+T: Don't oversell the optimiser; the honest result is more credible.
+
+Q: What did you deliberately leave out?
+A: Real data (none available), a ramp-agent labour pool (crews are bound to equipment), bus logistics on remote stands, ULD loading for the baseline, and cost figures from any airline. Each simplification is listed in the README with the direction it biases the result.
+X: Which simplification worries you most? -- Crews bound to equipment: a shared ramp team across aircraft could create conflicts the model doesn't see.
+T: Don't pretend there are none; interviewers trust a candidate who lists their own limitations.
+
+Q: How did you make sure no number in your documents is invented?
+A: All results are written by code into reports/metrics.json. The README, memo, resume bullets and this guide are rendered from templates that read that file, and a check fails if a rendered file is stale or if a template contains a hard-coded number that is not a definition. The copilot has its own runtime check.
+X: What about numbers in the UI? -- They come from the API, which computes them or reads metrics.json; chart titles are computed from the data.
+T: "I was careful" is not an answer; describe the mechanism.
+
+Q: Who is the user of this tool?
+A: Three users: a station or ramp planner deciding equipment pools and stand policy; an ops-control or OTP analyst asking why turns run late and what to fix first; and a digital or data team who would connect real data. The copilot serves a manager who wants an answer in plain words, with evidence.
+X: What decision would a station manager make with it? -- Whether to add a belt loader, or move a cleaning crew, for a given bank structure.
+T: Avoid "anyone in the airline"; name a role and a decision.
+
+Q: What would it take to run this in production?
+A: Data feeds (milestones from ACARS OOOI, GSE telematics, DCS boarding scans), recalibration jobs, a scenario library per station, authentication, audit logging of copilot answers, and monitoring of model drift. Technically, the API is stateless apart from a job cache and scales horizontally; Monte Carlo runs in a process pool.
+X: How often would you recalibrate? -- Monthly or per season, plus when a station's equipment or procedures change; alert when predicted vs actual P95 drift beyond a threshold.
+T: Don't skip data governance and change management; ops tools fail on adoption, not code.
+
+Q: How long did it take and how did you plan it?
+A: Eleven phases, each verified before the next: assumptions, engine, boarding, Monte Carlo, optimiser, copilot, API, front end, docs, study guide, packaging. A progress file recorded decisions, metrics and the next step, so the work could resume at any point without redoing anything.
+X: What would you cut if you had half the time? -- The bank optimiser's routing model; FCFS plus sizing curves already gives the main decision.
+T: Don't claim it was easy; describe how you de-risked it.
+
+Q: What does this project show about you for a digital and data science role?
+A: Turning an operational question into a model with explicit assumptions; statistics done properly (paired CIs, global sensitivity); operations research where it changes a decision; shipping a usable product; and using GenAI with guard rails rather than as a demo.
+X: Which part would you hand to someone else? -- The front end polish; my value is in modelling and decision framing.
+T: Avoid listing tools; tie each skill to a decision it supports.
+
+## Simulation
+Q: Why model tasks as phases (travel, set-up, work, teardown)?
+A: Conflicts between equipment happen while it drives and positions, not only while it works. The Airbus charts draw separate bars for positioning and removal. With phases, a truck that must close up and drive to the other side of the aircraft shows up on the critical path. In the baseline, the catering truck's move from 1R to 4R does exactly that.
+X: How do you get set-up times? -- From the AC allowances (door and equipment positioning times), with estimates where it is silent.
+X: Does every job pay set-up and teardown? -- Not when equipment stays at the same spot between consecutive jobs, as the AC chart shows for belt loaders.
+T: Don't describe it as a simple Gantt; the phase structure is the point.
+
+Q: Why two engines?
+A: Speed and capability. The vectorised engine processes the DAG for all runs at once ({{ i(m.mc.throughput.vectorised_runs_per_s) }} turns/s), fast enough for Sobol with tens of thousands of evaluations. The SimPy engine handles what arrays can't: dynamic dispatch, queues across many aircraft and event logs. A unit test checks they agree exactly on the standard sequence.
+X: Why not just DES with more cores? -- At {{ i(m.mc.throughput.des_runs_per_s) }} turns/s, a Sobol study would take hours rather than under a second.
+X: When could they disagree? -- Under dynamic dispatch, which only the DES models; that is why the bank uses the DES.
+T: Don't say the vectorised engine "is a simulation of averages"; it samples every run.
+
+Q: How does the vectorised engine handle shared equipment?
+A: On a single turn each unit follows a fixed standard sequence (SOP lanes), so "previous job on the same unit finished, plus travel" becomes one more predecessor in the DAG. Earliest start is then still a max over predecessors, which vectorises cleanly.
+X: What if the order should depend on the random draws? -- Then it is dynamic dispatch, which only the DES does; for a single turn, CP-SAT showed the fixed order is optimal anyway.
+T: Don't claim it handles FCFS across aircraft; it doesn't.
+
+Q: What distributions did you use and why?
+A: Lognormal for durations driven by many multiplicative factors (rates, walking); triangular where only a min, mode and max can be defended; Bernoulli plus a delay distribution for disruptions. Each choice is in the register with its source and confidence.
+X: Why not normal? -- Durations are positive and right-skewed; a normal gives negative tails.
+X: How sensitive are results to the choice? -- The tornado and Sobol analysis measure sensitivity to the parameters; the family matters less than the spread, which is why spread parameters are in the sweep.
+T: Don't claim the distributions are fitted to data; they are engineering estimates.
+
+Q: What is the criticality index and why report it?
+A: The share of runs in which a task is on the critical path. One deterministic critical path hides the fact that near-critical chains take over under uncertainty. In the baseline, boarding is critical in {{ pct(m.mc.baseline.criticality.BOARD) }} of runs and the holds in about {{ pct(m.mc.baseline.criticality.LOAD_FWD) }}.
+X: Why does it change with dual-door? -- Boarding gets faster, so it leaves the path ({{ f(100 * comps["dual_door"]["criticality_change"]["BOARD"], 0) }} points) and the holds take over: the next bottleneck.
+T: The criticality indices don't sum to one; several tasks are critical in the same run.
+
+Q: How did you model disruptions?
+A: As Bernoulli events per turn with a delay distribution: late catering or bowser arrival, a PRM passenger needing assistance, a no-show offload, a late load sheet. The UI can also force a fixed delay on catering, bowser, load sheet or bags.
+X: Are disruptions independent? -- Yes, in this version; correlated disruptions (bad weather hits everything) would widen the tail.
+T: Don't forget that independence understates the tail.
+
+Q: What is the same-spot rule?
+A: If a unit's next job is at the same position (for example the aft hold, unload then load), it stays positioned instead of tearing down and setting up again. Without it, the model overstated the Airbus chart by minutes; with it, the critical path matches.
+X: Where else could that apply? -- Catering trucks serving both galleys from the same side; not the case on the A321 where 1R and 4R are far apart.
+T: Present it as a rule observed in the source data, not a fudge factor.
+
+Q: Why SimPy and not a commercial tool like AnyLogic?
+A: Free and open, scriptable from Python, it fits CI and the API, and it's easy to review. For this problem size, the commercial tools' animation features aren't needed; the web app does the visual part.
+X: What does SimPy lack? -- Built-in statistics and animation; I wrote the logging and the UI.
+T: Don't dismiss commercial tools; they're right for large facility models.
+
+Q: How do you handle the two-door case in the network?
+A: Conditions on edges and tasks: the 4L door and its deplaning and boarding streams only exist when doors = 2 at a remote stand. Boarding then uses the fitted two-door distribution, and the tasks that wait for "cabin empty" wait for both streams.
+X: Why can't a contact stand use two doors? -- The bridge connects to door 1L only on a typical A321 stand; stairs at 4L need a remote stand or a special stand set-up.
+T: Don't assume dual-door is free; the remote stand adds a bus lag.
+
+Q: How do you seed and reproduce runs?
+A: Every run takes an explicit seed; scenarios share it for common random numbers; the API's job id is a hash of scenario, runs, seed and targets, so identical requests return identical cached results. The pipeline regenerates every number in metrics.json from scratch.
+X: How do parallel chunks stay reproducible? -- Each chunk derives its sub-seed from the job seed and chunk index.
+T: Random seeds alone aren't enough if the sampling order differs between scenarios.
+
+Q: What does the deterministic run tell you that Monte Carlo doesn't?
+A: A readable timeline and a single critical path to explain the mechanism. The nominal baseline is {{ f(m.validation.baseline_deterministic.tat_min, 2) }} min, but the Monte Carlo median is {{ f(m.mc.baseline.p50) }}. The gap comes from right-skewed durations and disruptions: the max over parallel paths of random durations is larger than the max of their nominal values.
+X: Name that effect. -- Jensen's inequality for max, sometimes called merge bias in project scheduling.
+T: Don't treat the nominal run as the expected turn time.
+
+## Statistics
+Q: What are common random numbers and why use them?
+A: Running each scenario on the same random draws. The difference then excludes most of the noise, because Var(A−B) = Var A + Var B − 2 Cov(A,B), and Cov is large and positive. That gives tight paired CIs: dual-door's P95 saving is {{ f(comps["dual_door"]["p95_saved"], 2) }} min with a CI of {{ ci(comps["dual_door"]["p95_saved_ci95"], 2) }}.
+X: When does CRN fail? -- When the scenarios use the random stream differently (one draws more numbers), so the draws fall out of step; synchronising streams per task avoids that.
+X: Is there any downside? -- The CI is for this sample of draws; you still need enough runs for the absolute values.
+T: Don't call it "using the same seed" and stop; explain why the variance falls.
+
+Q: How did you compute the CI for a difference in P95?
+A: Paired bootstrap: resample the run indices with replacement {{ i(m.mc.settings.bootstrap) }} times, recompute the P95 of each scenario on the same resampled indices, take the central 95% of the resampled differences.
+X: Why not a t-test? -- That tests means. Quantiles have no simple standard error, and the bootstrap keeps the pairing.
+X: How many bootstrap samples are enough? -- About a thousand for 95% percentile intervals; more if the CI ends matter at the second decimal.
+T: Don't resample the two scenarios independently; that breaks the pairing.
+
+Q: How did you choose the number of runs?
+A: From a convergence study: the P95 CI width shrinks roughly as one over the square root of n. At {{ i(m.mc.settings.mc_runs) }} runs it is narrow enough that differences between changes are not drowned out. The API runs 50k in well under a second for interactive use.
+X: What precision do you need? -- Enough that a decision doesn't flip within the CI; here, tenths of a minute.
+T: "More is always better" ignores cost; give the rule you used.
+
+Q: Explain Sobol indices to a manager.
+A: Imagine you could pin one input to its true value: how much of the turn-time variation would disappear? That share is its first-order index. The total index also counts what the input does in combination with others. Here the PRM probability has ST = {{ f(m.mc.sobol.indices[0]["ST"], 2) }}: about a third of the variation depends on it, alone or with others.
+X: Why do tornado and Sobol rank differently? -- The tornado measures P95 swing over a fixed range; Sobol measures the share of variance under the input's distribution. Rare, large effects (PRM) dominate variance; inputs that shift every turn (load factor) dominate the swing.
+X: What does the sum of S1 tell you? -- {{ f(m.mc.sobol.sum_S1, 2) }}, so about {{ pct(1 - m.mc.sobol.sum_S1) }} of the variance comes from interactions.
+T: Sobol indices describe variance, not direction; a high index doesn't tell you whether more is worse.
+
+Q: What is the difference between S1 and ST?
+A: S1 is the variance explained by the input alone; ST includes all its interactions. If ST is much larger than S1, the input matters through combinations: for example, a late load sheet matters most when boarding is already slow.
+X: What if ST ≈ 0? -- You can fix the input at any value without affecting the output, so it is a candidate to stop measuring.
+T: S1 values can't be added up to more than one; ST values can.
+
+Q: Why is the binomial CI for a quantile distribution-free?
+A: Whatever the distribution, the number of runs below the true P95 is \(\mathrm{Binomial}(n, 0.95)\). So the order statistics at ranks \(np \pm 1.96\sqrt{np(1-p)}\) bracket the true quantile with about 95% coverage. No normality assumption is needed.
+X: When is it poor? -- For extreme quantiles with small n: too few runs in the tail.
+T: Don't use the mean plus or minus two standard deviations for a percentile.
+
+Q: How do you know your random-number generator isn't biasing results?
+A: NumPy's PCG64 generator is well tested. The engine samples through explicit distributions with seeds, and unit tests check sample means and quantiles against their theoretical values.
+X: Would you use quasi-random numbers? -- Yes for Sobol (Saltelli uses Sobol sequences); for plain Monte Carlo, pseudo-random is fine at this n.
+T: Don't overclaim; say what is tested.
+
+Q: How would you test whether two scenarios are different at P95?
+A: Check whether the paired bootstrap CI on the difference excludes zero. Cleaning crew 4 to 6 saves {{ f(comps["faster_cleaning"]["p95_saved"], 2) }} min with a CI of {{ ci(comps["faster_cleaning"]["p95_saved_ci95"], 2) }}: the CI {{ "excludes" if comps["faster_cleaning"]["p95_saved_ci95"][0] > 0 else "includes" }} zero, but a few seconds is practically irrelevant.
+X: Statistical vs practical significance? -- With enough runs any tiny difference becomes significant; set a minimum effect worth acting on (for example half a minute).
+T: Don't report a p-value from {{ i(m.mc.settings.mc_runs) }} simulated runs as if it were evidence about real turns.
+
+Q: What would change if inputs were correlated?
+A: Positive correlation (bad days are bad for everything) widens the tail and raises P95; the sensitivity ranking could change. You'd sample with a copula or a shared "day factor" and recalibrate on real data.
+X: Which correlation matters most? -- Between load factor, bags per passenger and boarding: full flights have more bags and slower boarding.
+T: Independence is an assumption, not a fact; say so.
+
+Q: What is the difference between verification and validation?
+A: Verification: did I build the model right (code does what the design says)? Unit tests, engine equivalence, conservation checks. Validation: did I build the right model (it matches reality)? Here, matching the AC charts and the boarding literature, with real-data validation still to do.
+X: Which is harder? -- Validation, because it needs data you don't control.
+T: Don't use the terms interchangeably.
+
+Q: Why report both P50 and P95 savings?
+A: They answer different questions. P50 is the typical turn and P95 is the bad day. Outside-in boarding saves {{ f(comps["outside_in"]["p50_saved"], 2) }} at P50 and {{ f(comps["outside_in"]["p95_saved"], 2) }} at P95. Dual-door saves more at the median than in the tail ({{ f(comps["dual_door"]["p50_saved"], 2) }} vs {{ f(comps["dual_door"]["p95_saved"], 2) }}), because its tail is driven by other tasks.
+X: Which goes in a schedule? -- The buffer is set from the tail; the median informs ground-time targets.
+T: Don't assume tail savings equal median savings.
+
+## Optimisation
+Q: Why CP-SAT instead of a MILP solver?
+A: Scheduling with intervals, no-overlap and routing is natural in constraint programming, and CP-SAT is strong on it. MILP needs big-M disjunctions for sequencing, which give weak bounds. CP-SAT is also free and deterministic when asked.
+X: When would MILP be better? -- With mostly continuous decisions and a good LP relaxation, such as flow or fleet assignment.
+X: What is lazy clause generation? -- Learning conflict clauses from failed propagation, SAT-style, which prunes the search tree hard.
+T: Don't say CP "always beats" MILP.
+
+Q: Formulate the single-turn problem.
+A: Interval variables per task phase; precedence as start ≥ end of predecessors; for each shared resource, an optional interval per unit with exactly one present; no-overlap per unit with travel between jobs; minimise makespan (off-blocks). It is an RCPSP with set-up times.
+X: What did it find? -- The standard sequence is optimal in all three resource cases ({{ ", ".join(f(r["optimal_tat"]) for r in m.optimizer.rcpsp.values()) }} min), solved to OPTIMAL in under a second.
+T: Don't forget travel and set-up in the no-overlap; without them the optimum is unrealistic.
+
+Q: Formulate the bank problem.
+A: For each shared pool, a routing model: nodes are jobs plus a depot, arc literals x_ij say a unit goes from job i to job j, AddMultipleCircuit makes them into at most |U| tours, and x_ij implies start_j ≥ end_i + travel_ij. Flights' off-blocks come from the precedence network. Minimise the total delay past STD plus a penalty per late flight.
+X: Why the penalty per late flight? -- Without it the solver spreads small delays over many flights; the penalty prefers fewer late flights.
+X: How big is it? -- {{ len(bank.schedule) }} turns with several shared jobs each; it solves in {{ f(m.optimizer.bank.cp_solve_s, 0) }} s with a deterministic budget.
+T: Don't model the bank as a single cumulative constraint; it ignores travel between stands.
+
+Q: Why did you make CP-SAT deterministic?
+A: With a wall-clock limit, two runs returned bank objectives that differed by more than 20 minutes, which breaks reproducibility. Deterministic time (a fixed work budget) plus interleaved search gives the same plan every run, so every number can be regenerated.
+X: Cost? -- Sometimes a slightly worse plan than a lucky run; reproducibility matters more for a decision tool.
+T: Don't hide solver variance; it matters for trust.
+
+Q: The optimised plan is worse than FCFS at some pool sizes. Why?
+A: The plan is optimal for the nominal durations. Under randomness, a fixed order can make a unit wait for a late job while another job is ready. With plenty of loaders, FCFS's flexibility wins. That's why I pick between plan, priority-based dispatch and FCFS on a nominal run, and why I report this as a finding.
+X: How would you fix it properly? -- Stochastic or robust optimisation (sample average approximation), or rolling re-optimisation as actual times come in.
+T: Don't call the optimiser broken; this is a known gap between deterministic plans and stochastic execution.
+
+Q: What is a warm start and did it help?
+A: Giving the solver a feasible solution (the FCFS dispatch) as a hint. It gives an incumbent immediately, so the solver never returns worse than FCFS for the nominal case, and the bound tightens from there.
+X: Does a hint guarantee anything? -- Only feasibility of the hint (if it is complete and valid); search may still move away.
+T: Don't confuse hints with fixed values.
+
+Q: Optimised dispatch shifts delay onto some flights. How would you handle that?
+A: Add a per-flight delay cap or a fairness term (minimise max delay, or penalise delay above a threshold), or weight flights by downstream impact: connections, curfews, crew legality. The memo recommends a cap before any trial.
+X: Which flight got worse? -- {{ max(turn_delta, key=lambda t: t[1])[0] }}, by {{ f(max(turn_delta, key=lambda t: t[1])[1]) }} min on average.
+T: Total delay is not the only objective an ops controller cares about.
+
+Q: How did you size the equipment pools?
+A: For each resource, vary the unit count with the others held at the station's pool, simulate {{ bank.sizing_reps }} paired replications per point under FCFS and the selected policy, and take the knee: the first count after which one more unit removes less than 10% of the remaining delay.
+X: Why 10%? -- A simple, explainable rule; the business case should set it from the unit's cost vs a delay minute's cost, which the memo does as a breakeven.
+T: The knee is a heuristic, not an optimum.
+
+Q: How would you turn the sizing curve into a business case?
+A: The annual delay minutes avoided by the extra unit, times the cost of a delay minute, compared with the unit's annual cost. For the {{ bank.pools.belt_loader + 1 }}th loader, the breakeven is {{ inr(lstep[bank.pools.belt_loader]["breakeven_cost_per_delay_min_inr"]) }} per delay minute, so it pays at any plausible delay cost. The breakeven doesn't need the uncertain cost-per-minute input.
+X: What is missing from that case? -- Driver availability, parking space on the apron, maintenance, and whether delay minutes actually propagate.
+T: Present value figures as scenario outputs, not savings.
+
+Q: What is the complexity of the bank problem?
+A: NP-hard: it generalises vehicle routing with time windows and job-shop scheduling. CP-SAT handles this size well; for a full day at a hub, decompose by bank or use rolling horizons.
+X: How would you scale to a whole day? -- Solve bank by bank with the previous bank's end state as input, or column generation on unit routes.
+T: Don't promise optimality at scale.
+
+## Boarding
+Q: How does the agent boarding model work?
+A: Passengers enter at the door after a headway, walk one row at a time without overtaking, stop at their row, stow a bag (slower as bins fill), and wait for seated neighbours to get up if they block the window or middle seat. Aisle blocking emerges from these rules.
+X: What is the main simplification? -- Passengers follow the assigned order perfectly; families and late arrivals break it in reality.
+T: Don't call it a queue model; the interaction in the aisle is the point.
+
+Q: How was it calibrated?
+A: One free parameter, the door headway, set by bisection so that random boarding through one door matches Airbus's {{ A.v("boarding_rate_airbus") }} passengers a minute: {{ m.boarding.calibrated_headway_s }} s. Every other strategy result is then a prediction.
+X: Why calibrate to random boarding? -- It is the least structured case, closest to what the AC's planning rate assumes.
+T: Don't calibrate each strategy separately; that would make the comparison meaningless.
+
+Q: Which strategy is fastest and by how much?
+A: Steffen at one door: median {{ f(m.boarding.results["steffen|1"]["p50"], 1) }} min vs {{ f(m.boarding.results["back_to_front|1"]["p50"], 1) }} for back-to-front. Back-to-front is the slowest of the five, because it concentrates passengers in the same rows at the same time.
+X: Why not recommend Steffen? -- It needs passengers in a strict order, which is hard to enforce; outside-in gets most of the gain with simple announcements.
+T: Don't recommend a method without its operational feasibility.
+
+Q: Why does back-to-front perform badly?
+A: Everyone in a zone is heading for the same few rows. They queue behind each other in the aisle while each stows a bag, and window passengers arrive after aisle passengers have sat down, forcing seat shuffles.
+X: Why do airlines still use it? -- Simple to communicate, and with priority groups it serves commercial goals.
+T: Avoid saying it is "obviously" bad; it's simple to run.
+
+Q: How much does a second door help, and why so much?
+A: Two doors cut boarding time by {{ f(min(m.boarding.dual_door_reduction_pct.values()), 0) }}–{{ f(max(m.boarding.dual_door_reduction_pct.values()), 0) }}% depending on strategy: two aisle streams of half the length, each with half the passengers. In the turn, it saves {{ f(comps["dual_door"]["p95_saved"]) }} min at P95, less than the boarding saving, because other chains become critical.
+X: What does it cost operationally? -- A remote stand or a second bridge, stairs, buses split by door, and more staff.
+T: Don't equate boarding minutes saved with turn minutes saved.
+
+Q: How did you check the boarding model against reality?
+A: I reproduced the geometry of the Steffen and Hotchkiss experiment: the ranking of strategies matches (Spearman {{ f(m.boarding.literature_validation.spearman_rho, 1) }}). The model overstates how much faster the best methods are, which I report.
+X: Why the overstatement? -- Real passengers deviate from order and families sit together; the experiment is a single run per method.
+T: One small experiment is weak evidence; say so.
+
+Q: Why plug boarding into the turn as a distribution rather than running the agents?
+A: Speed. The agent model takes milliseconds per run; the turn engine needs microseconds. A lognormal fitted per strategy and door count passes a KS check (max statistic {{ f(m.boarding.fit_ks_max, 3) }}), so the turn gets the right spread at full speed.
+X: What is lost? -- Correlation between boarding and other tasks in the same run (for example many bags slowing both boarding and loading).
+T: Mention the KS check; otherwise the fit is just asserted.
+
+Q: What drives boarding time most?
+A: Bags per passenger and the walking and stowing parameters; the boarding sensitivity is reported separately in metrics.json. Load factor drives both boarding and the turn.
+X: Cheapest lever? -- Fewer cabin bags (checked-bag incentives, gate checks).
+T: Strategy is only one lever; the bag count often matters more.
